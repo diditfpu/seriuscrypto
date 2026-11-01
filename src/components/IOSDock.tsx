@@ -41,7 +41,7 @@ export const IOSDock: React.FC = () => {
     },
     {
       id: 'insights',
-      label: 'Insight (Soon)',
+      label: 'Insight',
       icon: Globe2,
       action: () => scrollTo('insights'),
     },
@@ -54,10 +54,10 @@ export const IOSDock: React.FC = () => {
   ];
 
   return (
-    <div className="fixed bottom-5 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
+    <div className="fixed bottom-0 inset-x-0 z-50 flex justify-center px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pointer-events-none">
       <nav
         aria-label="iOS Floating Navigation Dock"
-        className="pointer-events-auto ios-glass-dock rounded-[26px] p-2 flex items-center gap-1.5 sm:gap-2.5 shadow-2xl transition-all duration-300"
+        className="pointer-events-auto max-w-full overflow-x-auto ios-glass-dock rounded-[22px] p-1.5 sm:p-2 flex items-center gap-1 sm:gap-2.5 shadow-2xl transition-all duration-300"
       >
         {dockItems.map((item) => {
           const Icon = item.icon;
@@ -66,7 +66,7 @@ export const IOSDock: React.FC = () => {
               key={item.id}
               onClick={item.action}
               title={item.label}
-              className="group relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/5 hover:bg-white/15 border border-amber-400/10 hover:border-amber-400/40 flex items-center justify-center text-slate-300 hover:text-white transition-all duration-200 hover:-translate-y-1 hover:scale-105 active:scale-95"
+              className="group relative w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-xl sm:rounded-2xl bg-white/5 hover:bg-white/15 border border-amber-400/10 hover:border-amber-400/40 flex items-center justify-center text-slate-300 hover:text-white transition-all duration-200 hover:-translate-y-1 hover:scale-105 active:scale-95"
             >
               <Icon className="w-5 h-5 group-hover:text-amber-300 transition-colors" />
 

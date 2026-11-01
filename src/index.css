@@ -7,6 +7,29 @@
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
     background-color: #08090c;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+}
+
+html {
+  min-width: 320px;
+  scroll-padding-top: 5rem;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -49,6 +72,60 @@
   -webkit-backdrop-filter: blur(40px) saturate(210%);
   border: 1px solid rgba(243, 200, 90, 0.22);
   box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.8), inset 0 1px 1px 0 rgba(255, 235, 160, 0.3);
+}
+
+@keyframes marketTicker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.market-ticker {
+  overflow: hidden;
+}
+
+.market-ticker__track {
+  animation: marketTicker 42s linear infinite;
+}
+
+.market-ticker:hover .market-ticker__track {
+  animation-play-state: paused;
+}
+
+@keyframes verifiedBadgeGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 2px rgba(56, 189, 248, 0.35));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.9));
+    transform: scale(1.08);
+  }
+}
+
+.verified-badge {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  color: #38bdf8;
+  animation: verifiedBadgeGlow 2s ease-in-out infinite;
+}
+
+.verified-badge svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.verified-badge__check {
+  fill: none;
+  stroke: #082f49;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
 }
 
 /* Animations for Floating Background Icons */

@@ -50,48 +50,53 @@ export async function getCryptoPrices(): Promise<Record<string, CryptoPriceData>
   if (cached) return cached;
 
   try {
-    const url = `${BASE_URL}/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd,idr&include_24hr_change=true&include_24hr_vol=true&include_last_updated_at=true&x_cg_demo_api_key=${API_KEY}`;
+    const coinIds = [
+      'bitcoin',
+      'ethereum',
+      'solana',
+      'binancecoin',
+      'ripple',
+      'dogecoin',
+      'cardano',
+      'avalanche-2',
+      'chainlink',
+    ];
+    const url = `${BASE_URL}/simple/price?ids=${coinIds.join(',')}&vs_currencies=usd,idr&include_24hr_change=true&include_24hr_vol=true&include_last_updated_at=true&x_cg_demo_api_key=${API_KEY}`;
     const res = await fetch(url);
     if (!res.ok) {
       throw new Error(`CoinGecko HTTP ${res.status}: ${res.statusText}`);
     }
     const data = await res.json();
 
-    const formatted: Record<string, CryptoPriceData> = {
-      bitcoin: {
-        id: 'bitcoin',
-        name: 'Bitcoin',
-        symbol: 'BTC',
-        usd: data.bitcoin?.usd ?? 86500,
-        idr: data.bitcoin?.idr ?? 1420000000,
-        usd_24h_change: data.bitcoin?.usd_24h_change ?? 0,
-        idr_24h_change: data.bitcoin?.idr_24h_change ?? 0,
-        usd_24h_vol: data.bitcoin?.usd_24h_vol ?? 32000000000,
-        last_updated_at: data.bitcoin?.last_updated_at,
-      },
-      ethereum: {
-        id: 'ethereum',
-        name: 'Ethereum',
-        symbol: 'ETH',
-        usd: data.ethereum?.usd ?? 2700,
-        idr: data.ethereum?.idr ?? 44000000,
-        usd_24h_change: data.ethereum?.usd_24h_change ?? 0,
-        idr_24h_change: data.ethereum?.idr_24h_change ?? 0,
-        usd_24h_vol: data.ethereum?.usd_24h_vol ?? 18000000000,
-        last_updated_at: data.ethereum?.last_updated_at,
-      },
-      solana: {
-        id: 'solana',
-        name: 'Solana',
-        symbol: 'SOL',
-        usd: data.solana?.usd ?? 175,
-        idr: data.solana?.idr ?? 2850000,
-        usd_24h_change: data.solana?.usd_24h_change ?? 0,
-        idr_24h_change: data.solana?.idr_24h_change ?? 0,
-        usd_24h_vol: data.solana?.usd_24h_vol ?? 5500000000,
-        last_updated_at: data.solana?.last_updated_at,
-      },
+    const coinMeta: Record<string, { name: string; symbol: string }> = {
+      bitcoin: { name: 'Bitcoin', symbol: 'BTC' },
+      ethereum: { name: 'Ethereum', symbol: 'ETH' },
+      solana: { name: 'Solana', symbol: 'SOL' },
+      binancecoin: { name: 'BNB', symbol: 'BNB' },
+      ripple: { name: 'XRP', symbol: 'XRP' },
+      dogecoin: { name: 'Dogecoin', symbol: 'DOGE' },
+      cardano: { name: 'Cardano', symbol: 'ADA' },
+      'avalanche-2': { name: 'Avalanche', symbol: 'AVAX' },
+      chainlink: { name: 'Chainlink', symbol: 'LINK' },
     };
+
+    const formatted = Object.entries(coinMeta).reduce<Record<string, CryptoPriceData>>(
+      (prices, [id, meta]) => {
+        prices[id] = {
+          id,
+          name: meta.name,
+          symbol: meta.symbol,
+          usd: data[id]?.usd ?? 0,
+          idr: data[id]?.idr ?? 0,
+          usd_24h_change: data[id]?.usd_24h_change ?? 0,
+          idr_24h_change: data[id]?.idr_24h_change ?? 0,
+          usd_24h_vol: data[id]?.usd_24h_vol,
+          last_updated_at: data[id]?.last_updated_at,
+        };
+        return prices;
+      },
+      {},
+    );
 
     setCache(cacheKey, formatted);
     return formatted;
@@ -135,6 +140,12 @@ export async function getCryptoPrices(): Promise<Record<string, CryptoPriceData>
         usd_24h_vol: 6100000000,
         last_updated_at: Math.floor(Date.now() / 1000),
       },
+      binancecoin: { id: 'binancecoin', name: 'BNB', symbol: 'BNB', usd: 620, idr: 10000000, usd_24h_change: 0, idr_24h_change: 0 },
+      ripple: { id: 'ripple', name: 'XRP', symbol: 'XRP', usd: 2.2, idr: 35000, usd_24h_change: 0, idr_24h_change: 0 },
+      dogecoin: { id: 'dogecoin', name: 'Dogecoin', symbol: 'DOGE', usd: 0.18, idr: 2900, usd_24h_change: 0, idr_24h_change: 0 },
+      cardano: { id: 'cardano', name: 'Cardano', symbol: 'ADA', usd: 0.65, idr: 10500, usd_24h_change: 0, idr_24h_change: 0 },
+      'avalanche-2': { id: 'avalanche-2', name: 'Avalanche', symbol: 'AVAX', usd: 35, idr: 570000, usd_24h_change: 0, idr_24h_change: 0 },
+      chainlink: { id: 'chainlink', name: 'Chainlink', symbol: 'LINK', usd: 18, idr: 290000, usd_24h_change: 0, idr_24h_change: 0 },
     };
   }
 }
@@ -197,4 +208,3 @@ export function formatIDR(value: number): string {
     maximumFractionDigits: 0,
   }).format(value);
 }
-

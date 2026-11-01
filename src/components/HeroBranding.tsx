@@ -24,7 +24,7 @@ export const HeroBranding: React.FC = () => {
         <Sparkles className="w-3.5 h-3.5 text-amber-400" />
       </div>
 
-      <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-4xl leading-[1.1]">
+      <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-4xl leading-[1.1] px-2">
         Menavigasi Arah <br className="hidden sm:inline" />
         <span className="bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-500 bg-clip-text text-transparent">
           Market &amp; Geopolitik
@@ -32,16 +32,16 @@ export const HeroBranding: React.FC = () => {
         Global
       </h1>
 
-      <p className="mt-5 text-base sm:text-lg md:text-xl text-slate-300 max-w-2xl font-normal leading-relaxed">
+      <p className="mt-5 text-sm sm:text-lg md:text-xl text-slate-300 max-w-2xl font-normal leading-relaxed px-2">
         Selamat datang di <strong className="text-amber-300 font-semibold">SeriusCryptoID</strong>. Kami menyaring kebisingan pasar untuk menyajikan analisis makro ekonomi, dinamika geopolitik, dan data on-chain esensial.
       </p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-        <a href="#market" className="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-sm flex items-center gap-2 shadow-xl shadow-amber-500/25 transition-all hover:scale-105 active:scale-95">
+        <a href="https://whatsapp.com/channel/0029Vb9N1p8545uo3SkW5V3a" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto justify-center px-5 sm:px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-sm flex items-center gap-2 shadow-xl shadow-amber-500/25 transition-all hover:scale-105 active:scale-95">
           <Zap className="w-4 h-4 text-slate-950" />
-          <span>Pantau Bitcoin Realtime</span>
+          <span>Gabung Grup Komunitas</span>
         </a>
-        <a href="#socials" className="px-6 py-3 rounded-2xl ios-glass hover:bg-white/10 text-white font-semibold text-sm flex items-center gap-2 border border-amber-400/30 transition-all hover:scale-105 active:scale-95">
+        <a href="#socials" className="w-full sm:w-auto justify-center px-5 sm:px-6 py-3 rounded-2xl ios-glass hover:bg-white/10 text-white font-semibold text-sm flex items-center gap-2 border border-amber-400/30 transition-all hover:scale-105 active:scale-95">
           <Share2 className="w-4 h-4 text-amber-400" />
           <span>Media Sosial Kami</span>
         </a>
@@ -57,7 +57,7 @@ export const HeroBranding: React.FC = () => {
           <div className="text-[11px] text-slate-400 mt-0.5">Platform Medsos Aktif</div>
         </div>
         <div className="ios-glass-subtle rounded-2xl p-3.5 border border-amber-400/15 text-center">
-          <div className="text-xl sm:text-2xl font-bold font-mono text-amber-300">10M+</div>
+          <div className="text-xl sm:text-2xl font-bold font-mono text-amber-300">10JT+</div>
           <div className="text-[11px] text-slate-400 mt-0.5">Total Engagement</div>
         </div>
         <div className="ios-glass-subtle rounded-2xl p-3.5 border border-amber-400/15 text-center">

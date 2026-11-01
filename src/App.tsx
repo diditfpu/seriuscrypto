@@ -58,9 +58,8 @@ export function App() {
       {/* Dynamic Island Header */}
       <DynamicIsland
         btcData={prices.bitcoin}
+        prices={prices}
         isLive={isLive}
-        onRefresh={fetchData}
-        isRefreshing={isLoading}
       />
 
       {/* Main Container */}
