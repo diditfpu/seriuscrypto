@@ -66,7 +66,7 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
                 </span>
 
                 <span className="text-xs font-bold tracking-wider text-slate-100 uppercase flex items-center gap-1">
-                  seriuscryptoid
+                  SeriusCryptoID
                   <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
                 </span>
               </div>
@@ -170,7 +170,7 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
               {/* Quick Social Media Access Row */}
               <div>
                 <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2.5 flex items-center justify-between">
-                  <span>Kanal Resmi Kami</span>
+                  <span>Akun Media Resmi Kami</span>
                   <span className="text-[10px] text-amber-400 font-mono">@seriuscryptoid</span>
                 </div>
 
@@ -212,7 +212,7 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
                     className="p-2.5 rounded-xl bg-white/5 hover:bg-[#1877f2]/20 border border-white/10 hover:border-[#1877f2]/40 flex flex-col items-center gap-1 text-center transition-all group"
                   >
                     <span className="text-xs font-bold text-slate-200 group-hover:text-white">Facebook</span>
-                    <span className="text-[10px] text-slate-400">Grup</span>
+                    <span className="text-[10px] text-slate-400">Halaman</span>
                   </a>
                 </div>
               </div>
