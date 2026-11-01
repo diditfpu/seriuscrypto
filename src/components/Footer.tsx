@@ -60,7 +60,7 @@ export const Footer: React.FC = () => {
             href="mailto:seriuscryptomedia@gmail.com"
             className="hover:text-amber-300 transition-colors"
           >
-            seriuscryptomedia@gmail.com
+            hi@seriuscrypto.id
           </a>
         </div>
 
