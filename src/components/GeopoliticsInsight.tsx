@@ -145,7 +145,7 @@ export const GeopoliticsInsight: React.FC = () => {
               <span>Dapatkan Notifikasi Pertama Saat Insight Terbit</span>
             </div>
             <p className="text-xs text-slate-400 mt-1 max-w-md">
-              Jadilah yang pertama menerima analisis ringkas dan buletin geopolitik seriuscryptoid langsung ke inbox Anda. Bebas spam.
+              Jadilah yang pertama menerima analisis ringkas dan buletin geopolitik SeriusCryptoID langsung ke inbox Anda. Bebas spam.
             </p>
           </div>
 
