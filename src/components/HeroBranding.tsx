@@ -20,20 +20,20 @@ export const HeroBranding: React.FC = () => {
 
       <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full ios-glass-subtle border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-semibold mb-6 shadow-lg shadow-amber-500/10">
         <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-        <span>Portal Resmi • Media Insight Crypto &amp; Geopolitik</span>
+        <span>Media Insight Crypto &amp; Geopolitik</span>
         <Sparkles className="w-3.5 h-3.5 text-amber-400" />
       </div>
 
       <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-4xl leading-[1.1]">
         Menavigasi Arah <br className="hidden sm:inline" />
         <span className="bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-500 bg-clip-text text-transparent">
-          Crypto &amp; Geopolitik
+          Market &amp; Geopolitik
         </span>{' '}
         Global
       </h1>
 
       <p className="mt-5 text-base sm:text-lg md:text-xl text-slate-300 max-w-2xl font-normal leading-relaxed">
-        Selamat datang di <strong className="text-amber-300 font-semibold">seriuscryptoid</strong>. Kami menyaring kebisingan pasar untuk menyajikan analisis makro ekonomi, dinamika geopolitik, dan data on-chain esensial.
+        Selamat datang di <strong className="text-amber-300 font-semibold">SeriusCryptoID</strong>. Kami menyaring kebisingan pasar untuk menyajikan analisis makro ekonomi, dinamika geopolitik, dan data on-chain esensial.
       </p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
@@ -43,7 +43,7 @@ export const HeroBranding: React.FC = () => {
         </a>
         <a href="#socials" className="px-6 py-3 rounded-2xl ios-glass hover:bg-white/10 text-white font-semibold text-sm flex items-center gap-2 border border-amber-400/30 transition-all hover:scale-105 active:scale-95">
           <Share2 className="w-4 h-4 text-amber-400" />
-          <span>Kanal Media Sosial</span>
+          <span>Media Sosial Kami</span>
         </a>
       </div>
 
