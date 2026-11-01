@@ -13,7 +13,7 @@ import confetti from 'canvas-confetti';
 export const SocialHub: React.FC = () => {
   const [copiedEmail, setCopiedEmail] = useState(false);
 
-  const emailAddress = 'seriuscryptomedia@gmail.com';
+  const emailAddress = 'hi@seriuscrypto.id';
 
   const handleCopyEmail = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -185,7 +185,7 @@ export const SocialHub: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                Ingin berkolaborasi, kirim press release, atau media inquiry? Hubungi tim editorial kami.
+                Ingin berkolaborasi, kirim press release, atau media inquiry? Hubungi tim kami.
               </p>
             </div>
           </div>
