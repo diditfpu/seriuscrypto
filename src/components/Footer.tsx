@@ -57,7 +57,7 @@ export const Footer: React.FC = () => {
           </a>
           <span>•</span>
           <a
-            href="mailto:seriuscryptomedia@gmail.com"
+            href="mailto:hi@seriuscrypto.id"
             className="hover:text-amber-300 transition-colors"
           >
             hi@seriuscrypto.id
@@ -70,7 +70,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="text-[11px] text-slate-500 flex items-center gap-1">
-          <span>© {new Date().getFullYear()} seriuscryptoid. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} SeriusCryptoID. All rights reserved.</span>
         </div>
       </div>
     </footer>
