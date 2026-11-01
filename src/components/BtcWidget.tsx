@@ -314,7 +314,7 @@ export const BtcWidget: React.FC<BtcWidgetProps> = ({
 
           <div className="flex items-center gap-2">
             <Activity className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="text-slate-300 font-medium">Terminal Pasar Terkoneksi</span>
+            <span className="text-slate-300 font-medium">Terkoneksi CoinGecko</span>
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
           </div>
         </div>
