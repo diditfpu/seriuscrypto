@@ -10,7 +10,7 @@ export const Footer: React.FC = () => {
           <div className="w-8 h-8 rounded-xl overflow-hidden border border-amber-400/40 shadow-md shadow-amber-500/20">
             <img src={logoImg} alt="seriuscryptoid logo" className="w-full h-full object-cover" />
           </div>
-          <span className="tracking-wide">seriuscryptoid</span>
+          <span className="tracking-wide">SeriusCryptoID</span>
           <ShieldCheck className="w-4 h-4 text-amber-400" />
         </div>
 
