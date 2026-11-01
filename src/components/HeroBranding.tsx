@@ -37,7 +37,7 @@ export const HeroBranding: React.FC = () => {
       </p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-        <a href="https://whatsapp.com/channel/0029Vb9N1p8545uo3SkW5V3a" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto justify-center px-5 sm:px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-sm flex items-center gap-2 shadow-xl shadow-amber-500/25 transition-all hover:scale-105 active:scale-95">
+        <a href="https://chat.whatsapp.com/Fp0mzzLWbY33ktQcqKmiRh" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto justify-center px-5 sm:px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-sm flex items-center gap-2 shadow-xl shadow-amber-500/25 transition-all hover:scale-105 active:scale-95">
           <Zap className="w-4 h-4 text-slate-950" />
           <span>Gabung Grup Komunitas</span>
         </a>
