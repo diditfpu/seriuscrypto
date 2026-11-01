@@ -51,7 +51,7 @@ export function App() {
   }, [fetchData]);
 
   return (
-    <div className="relative min-h-screen bg-[#08090c] text-slate-100 selection:bg-amber-500/30 selection:text-amber-200">
+    <div className="relative isolate min-h-screen bg-[#08090c] text-slate-100 selection:bg-amber-500/30 selection:text-amber-200">
       {/* Dynamic Animated Background with Floating Crypto & Macro Icons */}
       <AnimatedBackground />
 
@@ -64,7 +64,7 @@ export function App() {
       />
 
       {/* Main Container */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12 pb-16">
+      <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12 pb-16">
         {/* Brand & Hero Section */}
         <div id="top">
           <HeroBranding />
@@ -99,7 +99,9 @@ export function App() {
       </main>
 
       {/* Footer */}
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
 
       {/* Floating iOS Glass Dock */}
       <IOSDock />
