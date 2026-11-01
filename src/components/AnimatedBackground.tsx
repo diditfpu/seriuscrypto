@@ -10,7 +10,7 @@ import {
 
 export const AnimatedBackground: React.FC = () => {
   return (
-    <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10 select-none">
+    <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none">
       {/* Carbon Grid Pattern matching the logo background */}
       <div className="absolute inset-0 bg-grid-pattern opacity-60"></div>
 
