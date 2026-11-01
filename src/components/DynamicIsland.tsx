@@ -66,7 +66,7 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
                 </span>
 
                 <span className="text-xs font-bold tracking-wider text-slate-100 uppercase flex items-center gap-1">
-                  SeriusCryptoID
+                  SeriusCrypto
                   <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
                 </span>
               </div>
@@ -105,7 +105,7 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="text-base font-extrabold text-white tracking-tight">seriuscryptoid</h4>
+                      <h4 className="text-base font-extrabold text-white tracking-tight">SeriusCryptoID</h4>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
                         Official Terminal
                       </span>
