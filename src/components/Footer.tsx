@@ -18,13 +18,6 @@ export const Footer: React.FC = () => {
           Platform media independen yang didedikasikan untuk mengkaji dinamika pasar aset kripto, likuiditas makro, dan perkembangan geopolitik dunia tanpa bias.
         </p>
 
-        <nav aria-label="Navigasi footer" className="flex flex-wrap items-center justify-center gap-4 text-slate-300 font-medium text-xs">
-          <a href="#top" className="hover:text-amber-300 transition-colors">Beranda</a>
-          <a href="#market" className="hover:text-amber-300 transition-colors">Market Crypto</a>
-          <a href="#socials" className="hover:text-amber-300 transition-colors">Media Sosial</a>
-          <a href="#insights" className="hover:text-amber-300 transition-colors">Insight Geopolitik</a>
-        </nav>
-
         {/* Quick Footer Links */}
         <div className="flex flex-wrap items-center justify-center gap-4 text-slate-300 font-medium text-xs">
           <a
