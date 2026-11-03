@@ -62,6 +62,16 @@ export function App() {
         isLive={isLive}
       />
 
+      <nav
+        aria-label="Navigasi utama"
+        className="relative z-20 mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-5 gap-y-2 px-4 pb-4 pt-2 text-xs font-semibold text-slate-400 sm:gap-x-8 sm:text-sm"
+      >
+        <a href="#top" className="transition-colors hover:text-amber-300">Beranda</a>
+        <a href="#market" className="transition-colors hover:text-amber-300">Market Crypto</a>
+        <a href="#socials" className="transition-colors hover:text-amber-300">Media Sosial</a>
+        <a href="#insights" className="transition-colors hover:text-amber-300">Insight Geopolitik</a>
+      </nav>
+
       {/* Main Container */}
       <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12 pb-16">
         {/* Brand & Hero Section */}
