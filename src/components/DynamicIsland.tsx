@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Sparkles,
   X,
-  ArrowUpRight,
   ChevronDown,
   Mail,
 } from 'lucide-react';
@@ -210,19 +209,11 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
                 </div>
               </div>
 
-              {/* Footer Row in Modal */}
-              <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-400">
+              <div className="pt-3 border-t border-white/10 flex items-center gap-1.5 text-xs text-slate-400">
                 <span className="flex items-center gap-1.5 text-slate-400">
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                   Insight independen untuk perspektif yang lebih luas
                 </span>
-                <a
-                  href="#market"
-                  onClick={() => setIsExpanded(false)}
-                  className="text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1 transition-colors"
-                >
-                  Jelajahi market tracker <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
               </div>
             </div>
           )}
