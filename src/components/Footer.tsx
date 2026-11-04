@@ -20,6 +20,14 @@ export const Footer: React.FC = () => {
 
         {/* Quick Footer Links */}
         <div className="flex flex-wrap items-center justify-center gap-4 text-slate-300 font-medium text-xs">
+          <a href="/news" className="hover:text-amber-300 transition-colors">
+            News
+          </a>
+          <span>•</span>
+          <a href="/about" className="hover:text-amber-300 transition-colors">
+            About
+          </a>
+          <span>•</span>
           <a
             href="https://www.instagram.com/seriuscryptoid/"
             target="_blank"

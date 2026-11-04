@@ -108,8 +108,25 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
                 </span>
               </div>
 
+              <div className="ml-auto flex items-center gap-1">
+                <a
+                  href="/news"
+                  onClick={(event) => event.stopPropagation()}
+                  className="rounded-full border border-white/10 px-2 py-1 text-[10px] font-semibold text-slate-300 transition-colors hover:border-amber-400/40 hover:bg-amber-500/10 hover:text-amber-200"
+                >
+                  News
+                </a>
+                <a
+                  href="/about"
+                  onClick={(event) => event.stopPropagation()}
+                  className="rounded-full border border-white/10 px-2 py-1 text-[10px] font-semibold text-slate-300 transition-colors hover:border-amber-400/40 hover:bg-amber-500/10 hover:text-amber-200"
+                >
+                  About
+                </a>
+              </div>
+
               {/* Elegant Pill Action Indicator */}
-              <div className="ml-auto flex items-center gap-1 text-[11px] text-amber-300/80 bg-amber-500/10 hover:bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-400/20 transition-colors">
+              <div className="flex items-center gap-1 text-[11px] text-amber-300/80 bg-amber-500/10 hover:bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-400/20 transition-colors">
                 <span className="font-medium text-[10px]">Detail</span>
                 <ChevronDown className="w-3 h-3 text-amber-400" />
               </div>

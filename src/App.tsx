@@ -7,6 +7,7 @@ import { GeopoliticsInsight } from './components/GeopoliticsInsight';
 import { Footer } from './components/Footer';
 import { IOSDock } from './components/IOSDock';
 import { AnimatedBackground } from './components/AnimatedBackground';
+import { SeoPage } from './components/SeoPage';
 import {
   getCryptoPrices,
   getBtcMarketChart,
@@ -15,6 +16,14 @@ import {
 } from './services/coingecko';
 
 export function App() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (path === '/news' || path === '/about') {
+    return <SeoPage type={path.slice(1) as 'news' | 'about'} />;
+  }
+  return <HomeApp />;
+}
+
+function HomeApp() {
   const [prices, setPrices] = useState<Record<string, CryptoPriceData>>({});
   const [chartPoints, setChartPoints] = useState<MarketChartPoint[]>([]);
   const [isLoading, setIsLoading] = useState(false);
