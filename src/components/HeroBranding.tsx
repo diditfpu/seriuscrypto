@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Share2, Zap, Sparkles } from 'lucide-react';
+import { ShieldCheck, Zap, Sparkles, Newspaper } from 'lucide-react';
 import logoImg from '../assets/logo.png';
 
 export const HeroBranding: React.FC = () => {
@@ -41,9 +41,9 @@ export const HeroBranding: React.FC = () => {
           <Zap className="w-4 h-4 text-slate-950" />
           <span>Gabung Grup Komunitas</span>
         </a>
-        <a href="#socials" className="w-full sm:w-auto justify-center px-5 sm:px-6 py-3 rounded-2xl ios-glass hover:bg-white/10 text-white font-semibold text-sm flex items-center gap-2 border border-amber-400/30 transition-all hover:scale-105 active:scale-95">
-          <Share2 className="w-4 h-4 text-amber-400" />
-          <span>Media Sosial Kami</span>
+        <a href="#latest-news" className="w-full sm:w-auto justify-center px-5 sm:px-6 py-3 rounded-2xl ios-glass hover:bg-white/10 text-white font-semibold text-sm flex items-center gap-2 border border-amber-400/30 transition-all hover:scale-105 active:scale-95">
+          <Newspaper className="w-4 h-4 text-amber-400" />
+          <span>Baca Berita Terbaru</span>
         </a>
       </div>
 

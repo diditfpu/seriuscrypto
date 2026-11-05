@@ -3,11 +3,13 @@ import { DynamicIsland } from './components/DynamicIsland';
 import { HeroBranding } from './components/HeroBranding';
 import { BtcWidget } from './components/BtcWidget';
 import { SocialHub } from './components/SocialHub';
-import { GeopoliticsInsight } from './components/GeopoliticsInsight';
+import { LatestNews } from './components/LatestNews';
 import { Footer } from './components/Footer';
 import { IOSDock } from './components/IOSDock';
 import { AnimatedBackground } from './components/AnimatedBackground';
 import { SeoPage } from './components/SeoPage';
+import { AdminPage } from './components/AdminPage';
+import { AnnouncementPopup } from './components/AnnouncementPopup';
 import {
   getCryptoPrices,
   getBtcMarketChart,
@@ -17,6 +19,9 @@ import {
 
 export function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (path === '/admin') {
+    return <AdminPage />;
+  }
   if (path === '/news' || path === '/about') {
     return <SeoPage type={path.slice(1) as 'news' | 'about'} />;
   }
@@ -78,6 +83,9 @@ function HomeApp() {
           <HeroBranding />
         </div>
 
+        {/* Latest published newsroom stories */}
+        <LatestNews />
+
         {/* Realtime Bitcoin & Crypto Tracker Section */}
         <section id="market" className="scroll-mt-24">
           <div className="text-center sm:text-left mb-4">
@@ -102,8 +110,6 @@ function HomeApp() {
         {/* Social Media Ecosystem Section */}
         <SocialHub />
 
-        {/* Geopolitics & Crypto Insights (Coming Soon) */}
-        <GeopoliticsInsight />
       </main>
 
       {/* Footer */}
@@ -113,6 +119,7 @@ function HomeApp() {
 
       {/* Floating iOS Glass Dock */}
       <IOSDock />
+      <AnnouncementPopup />
     </div>
   );
 }

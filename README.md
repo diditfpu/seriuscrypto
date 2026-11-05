@@ -1,5 +1,31 @@
 # React + TypeScript + Vite
 
+## Backend Supabase
+
+Backend berita menggunakan Supabase:
+
+1. Buat project Supabase dan jalankan [`supabase/schema.sql`](./supabase/schema.sql) melalui SQL Editor.
+   Jika schema sudah pernah dijalankan sebelumnya, jalankan [`supabase/analytics.sql`](./supabase/analytics.sql) untuk menambahkan penghitung pembaca.
+2. Buat user admin/editor melalui Authentication > Users.
+3. Tambahkan profile user pertama melalui SQL Editor dengan `role = 'admin'`:
+
+```sql
+insert into public.profiles (id, display_name, role)
+values ('UUID_USER_DARI_AUTH', 'Admin SeriusCryptoID', 'admin');
+```
+
+4. Salin `.env.example` menjadi `.env.local`, lalu isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
+
+Client hanya memakai anon key yang aman untuk frontend. Keamanan akses admin ditegakkan oleh Row Level Security; service-role key tidak boleh dimasukkan ke environment `VITE_*` atau kode browser.
+
+### Popup homepage
+
+Pengaturan popup pengunjung tersimpan pada tabel `popup_settings`. Admin dapat mengatur status aktif, headline, gambar, dan link tujuan dari halaman `/admin`. Popup tampil satu kali per sesi browser dan hanya dibaca publik saat `is_active = true`.
+
+### Statistik pembaca
+
+Setiap artikel memiliki `views_count`. Angka bertambah saat pengunjung membuka detail berita dan tampil di homepage, halaman `/news`, serta daftar artikel admin. Untuk database lama, jalankan `supabase/analytics.sql` satu kali di SQL Editor.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

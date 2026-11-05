@@ -3,7 +3,7 @@ import {
   Home,
   Activity,
   Share2,
-  Globe2,
+  Newspaper,
   Mail,
   ChevronUp
 } from 'lucide-react';
@@ -40,10 +40,10 @@ export const IOSDock: React.FC = () => {
       action: () => scrollTo('socials'),
     },
     {
-      id: 'insights',
-      label: 'Insight',
-      icon: Globe2,
-      action: () => scrollTo('insights'),
+      id: 'latest-news',
+      label: 'Berita Terbaru',
+      icon: Newspaper,
+      action: () => scrollTo('latest-news'),
     },
     {
       id: 'contact',
