@@ -10,6 +10,7 @@ import { AnimatedBackground } from './components/AnimatedBackground';
 import { SeoPage } from './components/SeoPage';
 import { AdminPage } from './components/AdminPage';
 import { AnnouncementPopup } from './components/AnnouncementPopup';
+import { ArticlePage } from './components/ArticlePage';
 import {
   getCryptoPrices,
   getBtcMarketChart,
@@ -21,6 +22,9 @@ export function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   if (path === '/admin') {
     return <AdminPage />;
+  }
+  if (path.startsWith('/news/')) {
+    return <ArticlePage slug={decodeURIComponent(path.slice('/news/'.length))} />;
   }
   if (path === '/news' || path === '/about') {
     return <SeoPage type={path.slice(1) as 'news' | 'about'} />;

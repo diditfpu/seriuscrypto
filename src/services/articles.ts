@@ -42,6 +42,18 @@ export async function getPublishedArticles() {
   return data as Article[];
 }
 
+export async function getPublishedArticleBySlug(slug: string) {
+  const { data, error } = await requireSupabase()
+    .from('articles')
+    .select('*')
+    .eq('slug', slug)
+    .eq('status', 'published')
+    .maybeSingle();
+
+  if (error) throw new Error(`Gagal memuat artikel: ${error.message}`);
+  return data as Article | null;
+}
+
 export async function getAdminArticles() {
   const { data, error } = await requireSupabase()
     .from('articles')

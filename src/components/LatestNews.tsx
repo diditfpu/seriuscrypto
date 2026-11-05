@@ -56,7 +56,7 @@ export function LatestNews() {
       <div ref={scrollerRef} className="flex snap-x gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {isLoading && [1, 2, 3].map((item) => <div key={item} className="h-72 min-w-[280px] animate-pulse rounded-2xl border border-amber-400/10 bg-white/5 sm:min-w-[320px]" />)}
         {!isLoading && articles.map((article) => (
-          <a key={article.id} href="/news" className="group min-w-[280px] snap-start overflow-hidden rounded-2xl border border-amber-400/10 bg-white/[0.04] transition hover:-translate-y-1 hover:border-amber-400/40 sm:min-w-[320px]">
+          <a key={article.id} href={`/news/${encodeURIComponent(article.slug)}`} className="group min-w-[280px] snap-start overflow-hidden rounded-2xl border border-amber-400/10 bg-white/[0.04] transition hover:-translate-y-1 hover:border-amber-400/40 sm:min-w-[320px]">
             <div className="h-40 overflow-hidden bg-white/5">
               {article.cover_image_url ? <img src={article.cover_image_url} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-slate-600"><Newspaper className="h-8 w-8" /></div>}
             </div>

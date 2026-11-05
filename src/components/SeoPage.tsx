@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,7 +16,7 @@ import { Footer } from './Footer';
 import { AnimatedBackground } from './AnimatedBackground';
 import { DynamicIsland } from './DynamicIsland';
 import { getCryptoPrices, type CryptoPriceData } from '../services/coingecko';
-import { getPublishedArticles, incrementArticleView, type Article } from '../services/articles';
+import { getPublishedArticles, type Article } from '../services/articles';
 import logoImg from '../assets/logo.png';
 
 const SITE_URL = 'https://seriuscrypto.id';
@@ -71,7 +71,6 @@ export const SeoPage: React.FC<SeoPageProps> = ({ type }) => {
   const [activeCategory, setActiveCategory] = useState<string>('Semua');
   const [query, setQuery] = useState('');
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
-  const viewedArticleIds = useRef(new Set<string>());
 
   useEffect(() => {
     updateMetadata(type);
@@ -80,7 +79,6 @@ export const SeoPage: React.FC<SeoPageProps> = ({ type }) => {
 
   useEffect(() => {
     let isMounted = true;
-
     const fetchPrices = async () => {
       try {
         const priceData = await getCryptoPrices();
@@ -93,10 +91,8 @@ export const SeoPage: React.FC<SeoPageProps> = ({ type }) => {
         if (isMounted) setIsLive(false);
       }
     };
-
-    fetchPrices();
+    void fetchPrices();
     const interval = window.setInterval(fetchPrices, 60000);
-
     return () => {
       isMounted = false;
       window.clearInterval(interval);
@@ -120,7 +116,6 @@ export const SeoPage: React.FC<SeoPageProps> = ({ type }) => {
       .finally(() => {
         if (isMounted) setIsArticlesLoading(false);
       });
-
     return () => {
       isMounted = false;
     };
@@ -158,18 +153,7 @@ export const SeoPage: React.FC<SeoPageProps> = ({ type }) => {
   const featuredArticle = articles[0];
 
   const openArticle = (article: Article) => {
-    setSelectedArticle(article);
-    if (viewedArticleIds.current.has(article.id)) return;
-    viewedArticleIds.current.add(article.id);
-    void incrementArticleView(article.id)
-      .then((viewsCount) => {
-        setArticles((current) => current.map((item) => item.id === article.id ? { ...item, views_count: viewsCount } : item));
-        setSelectedArticle((current) => current?.id === article.id ? { ...current, views_count: viewsCount } : current);
-      })
-      .catch((error: unknown) => {
-        viewedArticleIds.current.delete(article.id);
-        console.error('Article view tracking error:', error);
-      });
+    window.location.href = `/news/${encodeURIComponent(article.slug)}`;
   };
 
   return (

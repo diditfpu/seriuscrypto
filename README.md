@@ -26,6 +26,10 @@ Pengaturan popup pengunjung tersimpan pada tabel `popup_settings`. Admin dapat m
 
 Setiap artikel memiliki `views_count`. Angka bertambah saat pengunjung membuka detail berita dan tampil di homepage, halaman `/news`, serta daftar artikel admin. Untuk database lama, jalankan `supabase/analytics.sql` satu kali di SQL Editor.
 
+### SEO artikel
+
+Artikel memiliki URL permanen `/news/{slug}`, metadata SEO dari field `seo_title` dan `seo_description`, Open Graph, schema `NewsArticle`, serta sitemap dinamis di `/sitemap.xml`. Untuk sitemap Vercel, tambahkan `SUPABASE_URL` dan `SUPABASE_ANON_KEY` sebagai environment variables server-side (tanpa prefix `VITE_`).
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

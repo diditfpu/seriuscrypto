@@ -1,6 +1,6 @@
 // Service for CoinGecko API integration
 
-const API_KEY = 'CG-SYDThzzNMirFWbUcdVMpdc8g';
+const API_KEY = import.meta.env.VITE_COINGECKO_API_KEY;
 const BASE_URL = 'https://api.coingecko.com/api/v3';
 
 export interface CryptoPriceData {
