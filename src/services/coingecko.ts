@@ -1,7 +1,6 @@
 // Service for CoinGecko API integration
 
-const API_KEY = import.meta.env.VITE_COINGECKO_API_KEY;
-const BASE_URL = 'https://api.coingecko.com/api/v3';
+const BASE_URL = '/api/market';
 
 export interface CryptoPriceData {
   id: string;
@@ -50,18 +49,7 @@ export async function getCryptoPrices(): Promise<Record<string, CryptoPriceData>
   if (cached) return cached;
 
   try {
-    const coinIds = [
-      'bitcoin',
-      'ethereum',
-      'solana',
-      'binancecoin',
-      'ripple',
-      'dogecoin',
-      'cardano',
-      'avalanche-2',
-      'chainlink',
-    ];
-    const url = `${BASE_URL}/simple/price?ids=${coinIds.join(',')}&vs_currencies=usd,idr&include_24hr_change=true&include_24hr_vol=true&include_last_updated_at=true&x_cg_demo_api_key=${API_KEY}`;
+    const url = `${BASE_URL}?type=prices`;
     const res = await fetch(url);
     if (!res.ok) {
       throw new Error(`CoinGecko HTTP ${res.status}: ${res.statusText}`);
@@ -156,7 +144,7 @@ export async function getBtcMarketChart(days: number = 7): Promise<MarketChartPo
   if (cached) return cached;
 
   try {
-    const url = `${BASE_URL}/coins/bitcoin/market_chart?vs_currency=usd&days=${days}&x_cg_demo_api_key=${API_KEY}`;
+    const url = `${BASE_URL}?type=chart&days=${days}`;
     const res = await fetch(url);
     if (!res.ok) {
       throw new Error(`Chart fetch status: ${res.status}`);
