@@ -18,7 +18,7 @@ import { DynamicIsland } from './DynamicIsland';
 import { IOSDock } from './IOSDock';
 import { getCryptoPrices, type CryptoPriceData } from '../services/coingecko';
 import { getPublishedArticles, type Article } from '../services/articles';
-import logoImg from '../assets/logo.png';
+import logoImg from '../assets/logo.jpg';
 
 const SITE_URL = 'https://seriuscrypto.id';
 

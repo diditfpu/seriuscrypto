@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShieldCheck, Zap, Sparkles, Newspaper } from 'lucide-react';
-import logoImg from '../assets/logo.png';
+import logoImg from '../assets/logo.jpg';
 
 export const HeroBranding: React.FC = () => {
   return (

@@ -7,7 +7,7 @@ import { IOSDock } from './IOSDock';
 import { getCryptoPrices, type CryptoPriceData } from '../services/coingecko';
 import { getPublishedArticleByShortSlug, getPublishedArticleBySlug, getPublishedArticles, incrementArticleView, type Article } from '../services/articles';
 import { getActivePopup, type PopupSettings } from '../services/popup';
-import logoImg from '../assets/logo.png';
+import logoImg from '../assets/logo.jpg';
 import { sanitizeRichText } from '../lib/richText';
 
 const SITE_URL = 'https://seriuscrypto.id';
@@ -26,10 +26,10 @@ function updateArticleMetadata(article: Article) {
   setMeta('meta[property="og:title"]', 'content', title);
   setMeta('meta[property="og:description"]', 'content', description);
   setMeta('meta[property="og:url"]', 'content', url);
-  setMeta('meta[property="og:image"]', 'content', article.cover_image_url || `${SITE_URL}/logo.png`);
+  setMeta('meta[property="og:image"]', 'content', article.cover_image_url || `${SITE_URL}/logo.jpg`);
   setMeta('meta[name="twitter:title"]', 'content', title);
   setMeta('meta[name="twitter:description"]', 'content', description);
-  setMeta('meta[name="twitter:image"]', 'content', article.cover_image_url || `${SITE_URL}/logo.png`);
+  setMeta('meta[name="twitter:image"]', 'content', article.cover_image_url || `${SITE_URL}/logo.jpg`);
 
   let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!canonical) {
@@ -126,11 +126,11 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
     '@type': 'NewsArticle',
     headline: article.title,
     description: article.seo_description || article.excerpt,
-    image: article.cover_image_url ? [article.cover_image_url] : [`${SITE_URL}/logo.png`],
+    image: article.cover_image_url ? [article.cover_image_url] : [`${SITE_URL}/logo.jpg`],
     datePublished: article.published_at,
     dateModified: article.updated_at,
     author: { '@type': 'Organization', name: 'SeriusCryptoID', url: SITE_URL },
-    publisher: { '@type': 'Organization', name: 'SeriusCryptoID', logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.png` } },
+    publisher: { '@type': 'Organization', name: 'SeriusCryptoID', logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.jpg` } },
     mainEntityOfPage: `${SITE_URL}/news/${article.slug}`,
   } : null;
 

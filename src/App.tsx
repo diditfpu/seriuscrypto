@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { lazy, Suspense, useState, useEffect, useCallback } from 'react';
 import { DynamicIsland } from './components/DynamicIsland';
 import { HeroBranding } from './components/HeroBranding';
 import { BtcWidget } from './components/BtcWidget';
@@ -7,10 +7,10 @@ import { LatestNews } from './components/LatestNews';
 import { Footer } from './components/Footer';
 import { IOSDock } from './components/IOSDock';
 import { AnimatedBackground } from './components/AnimatedBackground';
-import { SeoPage } from './components/SeoPage';
-import { AdminPage } from './components/AdminPage';
+const SeoPage = lazy(() => import('./components/SeoPage').then((module) => ({ default: module.SeoPage })));
+const AdminPage = lazy(() => import('./components/AdminPage').then((module) => ({ default: module.AdminPage })));
 import { AnnouncementPopup } from './components/AnnouncementPopup';
-import { ArticlePage } from './components/ArticlePage';
+const ArticlePage = lazy(() => import('./components/ArticlePage').then((module) => ({ default: module.ArticlePage })));
 import {
   getCryptoPrices,
   getBtcMarketChart,
@@ -21,18 +21,22 @@ import {
 export function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   if (path === '/admin') {
-    return <AdminPage />;
+    return <Suspense fallback={<PageLoading />}><AdminPage /></Suspense>;
   }
   if (path.startsWith('/news/')) {
-    return <ArticlePage slug={decodeURIComponent(path.slice('/news/'.length))} />;
+    return <Suspense fallback={<PageLoading />}><ArticlePage slug={decodeURIComponent(path.slice('/news/'.length))} /></Suspense>;
   }
   if (path.startsWith('/n/')) {
-    return <ArticlePage slug={decodeURIComponent(path.slice('/n/'.length))} isShortLink />;
+    return <Suspense fallback={<PageLoading />}><ArticlePage slug={decodeURIComponent(path.slice('/n/'.length))} isShortLink /></Suspense>;
   }
   if (path === '/news' || path === '/about') {
-    return <SeoPage type={path.slice(1) as 'news' | 'about'} />;
+    return <Suspense fallback={<PageLoading />}><SeoPage type={path.slice(1) as 'news' | 'about'} /></Suspense>;
   }
   return <HomeApp />;
+}
+
+function PageLoading() {
+  return <div className="flex min-h-screen items-center justify-center bg-[#08090c] text-sm text-amber-300">Memuat halaman...</div>;
 }
 
 function HomeApp() {

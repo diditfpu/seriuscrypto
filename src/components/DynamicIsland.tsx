@@ -6,7 +6,7 @@ import {
   Mail,
 } from 'lucide-react';
 import { type CryptoPriceData, formatUSD } from '../services/coingecko';
-import logoImg from '../assets/logo.png';
+import logoImg from '../assets/logo.jpg';
 
 interface DynamicIslandProps {
   btcData?: CryptoPriceData;
