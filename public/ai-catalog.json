@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "name": "SeriusCryptoID",
+  "description": "Media independen berbahasa Indonesia tentang berita crypto, data market, edukasi aset digital, blockchain, regulasi, dan geopolitik.",
+  "url": "https://seriuscrypto.id/",
+  "language": "id-ID",
+  "publisher": {
+    "name": "SeriusCryptoID",
+    "url": "https://seriuscrypto.id/"
+  },
+  "resources": [
+    {
+      "name": "Newsroom SeriusCryptoID",
+      "type": "collection",
+      "url": "https://seriuscrypto.id/news",
+      "description": "Kumpulan artikel published tentang crypto, blockchain, market, regulasi, dan geopolitik.",
+      "access": "public"
+    },
+    {
+      "name": "Artikel berita",
+      "type": "article",
+      "urlTemplate": "https://seriuscrypto.id/news/{slug}",
+      "description": "Halaman artikel individual dengan headline, ringkasan, tanggal, kategori, isi, dan metadata NewsArticle.",
+      "access": "public"
+    },
+    {
+      "name": "Sitemap",
+      "type": "sitemap",
+      "url": "https://seriuscrypto.id/sitemap.xml",
+      "description": "Daftar URL publik dan artikel published.",
+      "access": "public"
+    }
+  ]
+}

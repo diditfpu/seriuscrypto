@@ -12,18 +12,21 @@ export function AnnouncementPopup() {
     if (sessionStorage.getItem(SESSION_KEY) === 'true') return;
 
     let isMounted = true;
-    getActivePopup()
-      .then((activePopup) => {
-        if (isMounted && activePopup?.headline) {
-          setPopup(activePopup);
-          setIsOpen(true);
-          sessionStorage.setItem(SESSION_KEY, 'true');
-        }
-      })
-      .catch((error: unknown) => console.error('Popup fetch error:', error));
+    const timer = window.setTimeout(() => {
+      getActivePopup()
+        .then((activePopup) => {
+          if (isMounted && activePopup?.headline) {
+            setPopup(activePopup);
+            setIsOpen(true);
+            sessionStorage.setItem(SESSION_KEY, 'true');
+          }
+        })
+        .catch((error: unknown) => console.error('Popup fetch error:', error));
+    }, 1800);
 
     return () => {
       isMounted = false;
+      window.clearTimeout(timer);
     };
   }, []);
 
@@ -41,7 +44,7 @@ export function AnnouncementPopup() {
         >
           <X className="h-5 w-5 stroke-[2.5]" />
         </button>
-        {popup.image_url && <img src={popup.image_url} alt="" className="max-h-64 w-full object-cover" />}
+        {popup.image_url && <img src={popup.image_url} alt="" width="640" height="360" loading="lazy" decoding="async" className="aspect-video max-h-64 w-full object-cover" />}
         <div className="p-6">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Info SeriusCryptoID</p>
           <h2 className="mt-3 text-2xl font-bold leading-tight text-white">{popup.headline}</h2>
