@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight, CalendarDays, Clock3, Copy, Eye, Globe2, Music
 import { AnimatedBackground } from './AnimatedBackground';
 import { DynamicIsland } from './DynamicIsland';
 import { Footer } from './Footer';
+import { IOSDock } from './IOSDock';
 import { getCryptoPrices, type CryptoPriceData } from '../services/coingecko';
 import { getPublishedArticleBySlug, getPublishedArticles, incrementArticleView, type Article } from '../services/articles';
 import { getActivePopup, type PopupSettings } from '../services/popup';
@@ -208,6 +209,7 @@ export function ArticlePage({ slug }: { slug: string }) {
         )}
       </main>
       <div className="relative z-10"><Footer /></div>
+      <IOSDock />
       {structuredData && <script type="application/ld+json">{JSON.stringify(structuredData)}</script>}
     </div>
   );
