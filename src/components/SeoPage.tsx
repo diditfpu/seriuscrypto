@@ -26,8 +26,6 @@ type SeoPageProps = {
   type: 'news' | 'about';
 };
 
-const newsCategories = ['Semua', 'Market', 'Regulasi', 'Blockchain', 'Geopolitik'] as const;
-
 const pageContent = {
   news: {
     title: 'News Crypto Indonesia | SeriusCryptoID',
@@ -72,6 +70,10 @@ export const SeoPage: React.FC<SeoPageProps> = ({ type }) => {
   const [activeCategory, setActiveCategory] = useState<string>('Semua');
   const [query, setQuery] = useState('');
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
+  const newsCategories = useMemo(() => [
+    'Semua',
+    ...Array.from(new Set(articles.map((article) => article.category.trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'id')),
+  ], [articles]);
 
   useEffect(() => {
     updateMetadata(type);
@@ -150,6 +152,10 @@ export const SeoPage: React.FC<SeoPageProps> = ({ type }) => {
       return matchesCategory && matchesQuery;
     });
   }, [activeCategory, articles, query]);
+
+  useEffect(() => {
+    if (!newsCategories.includes(activeCategory)) setActiveCategory('Semua');
+  }, [activeCategory, newsCategories]);
 
   const featuredArticle = articles[0];
 
