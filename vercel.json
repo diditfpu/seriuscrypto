@@ -5,6 +5,10 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/n/:short_slug",
+      "destination": "/api/short-link?short_slug=:short_slug"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
