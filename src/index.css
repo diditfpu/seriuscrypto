@@ -10,6 +10,22 @@
   margin: 0 0 1rem;
 }
 
+.rich-article-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.rich-article-content img,
+.rich-article-content video,
+.rich-article-content table {
+  max-width: 100%;
+}
+
+.rich-article-content table {
+  display: block;
+  overflow-x: auto;
+}
+
 .rich-article-content strong,
 .rich-article-content b {
   color: white;

@@ -135,11 +135,11 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
   } : null;
 
   return (
-    <div className="relative isolate min-h-screen bg-[#08090c] text-slate-100">
+    <div className="relative isolate min-h-screen overflow-x-hidden bg-[#08090c] text-slate-100">
       <AnimatedBackground />
       <DynamicIsland prices={prices} btcData={prices.bitcoin} isLive={isLive} />
-      <main className="relative z-10 mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
-        <div className="flex items-center justify-between gap-4">
+      <main className="relative z-10 mx-auto min-w-0 max-w-6xl px-4 py-8 sm:px-6 sm:py-16 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <a href="/news" className="inline-flex items-center gap-2 text-sm text-amber-300 transition hover:text-amber-200"><ArrowLeft className="h-4 w-4" /> Kembali ke News</a>
           <span className="hidden text-xs font-mono uppercase tracking-[0.18em] text-slate-500 sm:block">Editorial desk</span>
         </div>
@@ -152,26 +152,26 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
             <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
               <div>
                 <div className="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-widest text-amber-300"><Tag className="h-3.5 w-3.5" /> {article.category}</div>
-                <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">{article.title}</h1>
-                <p className="mt-5 max-w-3xl text-lg leading-relaxed text-slate-300">{article.excerpt}</p>
-                <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                <h1 className="mt-4 break-words text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">{article.title}</h1>
+                <p className="mt-5 max-w-3xl break-words text-base leading-relaxed text-slate-300 sm:text-lg">{article.excerpt}</p>
+                <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-500">
               <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" /> {article.published_at ? new Date(article.published_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Belum terbit'}</span>
               <span>•</span><span className="inline-flex items-center gap-1.5"><Clock3 className="h-3.5 w-3.5" /> 5 menit baca</span>
               <span>•</span><span className="inline-flex items-center gap-1.5"><Eye className="h-3.5 w-3.5" /> {article.views_count.toLocaleString('id-ID')} pembaca</span>
                 </div>
                 <div className="mt-8 overflow-hidden rounded-3xl border border-amber-400/15 bg-white/[0.03] shadow-2xl shadow-black/30">
-                  <img src={article.cover_image_url || logoImg} alt={article.title} className="max-h-[34rem] w-full object-cover" />
-                  <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3 text-xs text-slate-500">
-                    <span>Foto: SeriusCryptoID newsroom</span>
+                  <img src={article.cover_image_url || logoImg} alt={article.title} className="max-h-[34rem] min-h-48 w-full object-cover sm:min-h-0" />
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 py-3 text-xs text-slate-500">
+                    <span className="break-words">Foto: SeriusCryptoID newsroom</span>
                     <button type="button" onClick={() => void shareArticle()} className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200"><Share2 className="h-3.5 w-3.5" /> {copied ? 'Link disalin' : 'Bagikan'}</button>
                   </div>
                 </div>
-                <div className="mt-8 rounded-3xl border border-amber-400/10 bg-white/[0.025] p-6 sm:p-8">
+                <div className="mt-8 min-w-0 rounded-3xl border border-amber-400/10 bg-white/[0.025] p-4 sm:p-8">
                   <div className="mb-6 flex items-center gap-3 border-b border-white/10 pb-5">
                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400/15 text-sm font-bold text-amber-300">SC</div>
                     <div><p className="text-sm font-bold text-white">Redaksi SeriusCryptoID</p><p className="text-xs text-slate-500">Media insight crypto & geopolitik</p></div>
                   </div>
-                  <div className="rich-article-content text-base leading-8 text-slate-300" dangerouslySetInnerHTML={{ __html: sanitizeRichText(article.content) }} />
+                  <div className="rich-article-content min-w-0 text-base leading-8 text-slate-300" dangerouslySetInnerHTML={{ __html: sanitizeRichText(article.content) }} />
                 </div>
               </div>
               <aside className="space-y-5">
@@ -216,5 +216,5 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
 }
 
 function SocialLink({ label, href, icon }: { label: string; href: string; icon: ReactNode }) {
-  return <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[11px] font-semibold text-slate-300 transition hover:border-amber-400/40 hover:text-amber-200">{icon}{label}</a>;
+  return <a href={href} target="_blank" rel="noopener noreferrer" className="min-w-0 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[11px] font-semibold text-slate-300 transition hover:border-amber-400/40 hover:text-amber-200"><span className="shrink-0">{icon}</span><span className="truncate">{label}</span></a>;
 }
