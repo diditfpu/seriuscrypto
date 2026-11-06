@@ -5,6 +5,7 @@ import { getActivePopup, type PopupSettings } from '../services/popup';
 const SESSION_KEY = 'seriuscrypto-popup-seen';
 
 function getPopupImageUrl(url: string) {
+  if (!url.includes('/storage/v1/object/public/')) return url;
   const optimizedPath = url.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/');
   return `${optimizedPath}${optimizedPath.includes('?') ? '&' : '?'}width=640&quality=60`;
 }
@@ -49,7 +50,7 @@ export function AnnouncementPopup() {
         >
           <X className="h-5 w-5 stroke-[2.5]" />
         </button>
-        {popup.image_url && <img src={getPopupImageUrl(popup.image_url)} alt="" width="640" height="360" loading="lazy" fetchPriority="low" decoding="async" className="aspect-video max-h-64 w-full object-cover" />}
+        {popup.image_url && <PopupImage url={popup.image_url} />}
         <div className="p-6">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Info SeriusCryptoID</p>
           <h2 className="mt-3 text-2xl font-bold leading-tight text-white">{popup.headline}</h2>
@@ -66,5 +67,25 @@ export function AnnouncementPopup() {
         </div>
       </div>
     </div>
+  );
+}
+
+function PopupImage({ url }: { url: string }) {
+  const [src, setSrc] = useState(getPopupImageUrl(url));
+
+  return (
+    <img
+      src={src}
+      alt=""
+      width="640"
+      height="360"
+      loading="lazy"
+      fetchPriority="low"
+      decoding="async"
+      onError={() => {
+        if (src !== url) setSrc(url);
+      }}
+      className="aspect-video max-h-64 w-full object-cover"
+    />
   );
 }
