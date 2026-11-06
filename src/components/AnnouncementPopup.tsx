@@ -36,9 +36,10 @@ export function AnnouncementPopup() {
           type="button"
           onClick={() => setIsOpen(false)}
           aria-label="Tutup popup"
-          className="absolute right-3 top-3 z-10 rounded-full bg-slate-950/80 p-2 text-slate-300 hover:text-amber-300"
+          title="Tutup popup"
+          className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-slate-950/95 text-white shadow-[0_4px_18px_rgba(0,0,0,0.8)] ring-2 ring-black/60 transition hover:border-amber-300 hover:bg-slate-900 hover:text-amber-300 focus:outline-none focus:ring-4 focus:ring-amber-300/60"
         >
-          <X className="h-4 w-4" />
+          <X className="h-5 w-5 stroke-[2.5]" />
         </button>
         {popup.image_url && <img src={popup.image_url} alt="" className="max-h-64 w-full object-cover" />}
         <div className="p-6">

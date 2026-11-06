@@ -7,6 +7,7 @@ import { getCryptoPrices, type CryptoPriceData } from '../services/coingecko';
 import { getPublishedArticleBySlug, getPublishedArticles, incrementArticleView, type Article } from '../services/articles';
 import { getActivePopup, type PopupSettings } from '../services/popup';
 import logoImg from '../assets/logo.png';
+import { sanitizeRichText } from '../lib/richText';
 
 const SITE_URL = 'https://seriuscrypto.id';
 
@@ -169,7 +170,7 @@ export function ArticlePage({ slug }: { slug: string }) {
                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400/15 text-sm font-bold text-amber-300">SC</div>
                     <div><p className="text-sm font-bold text-white">Redaksi SeriusCryptoID</p><p className="text-xs text-slate-500">Media insight crypto & geopolitik</p></div>
                   </div>
-                  <div className="whitespace-pre-wrap text-base leading-8 text-slate-300">{article.content}</div>
+                  <div className="rich-article-content text-base leading-8 text-slate-300" dangerouslySetInnerHTML={{ __html: sanitizeRichText(article.content) }} />
                 </div>
               </div>
               <aside className="space-y-5">

@@ -99,12 +99,6 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
 
                 <span className="text-[11px] sm:text-xs font-bold tracking-wider text-slate-100 uppercase flex items-center gap-1">
                   SeriusCrypto
-                  <span className="verified-badge" title="Akun terverifikasi" aria-label="Akun terverifikasi">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M12 2.5 14.3 4l2.7-.1 1.1 2.5 2.3 1.4-.7 2.6.7 2.6-2.3 1.4-1.1 2.5-2.7-.1-2.3 1.5-2.3-1.5-2.7.1-1.1-2.5-2.3-1.4.7-2.6-.7-2.6 2.3-1.4 1.1-2.5 2.7.1L12 2.5Z" />
-                      <path className="verified-badge__check" d="m8.2 12.2 2.3 2.3 5.3-5.3" />
-                    </svg>
-                  </span>
                 </span>
               </div>
 

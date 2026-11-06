@@ -1,5 +1,55 @@
 @import "tailwindcss";
 
+.rich-editor:empty::before {
+  content: attr(data-placeholder);
+  color: rgb(100 116 139);
+  pointer-events: none;
+}
+
+.rich-article-content p {
+  margin: 0 0 1rem;
+}
+
+.rich-article-content strong,
+.rich-article-content b {
+  color: white;
+  font-weight: 700;
+}
+
+.rich-article-content em,
+.rich-article-content i {
+  font-style: italic;
+}
+
+.rich-article-content u {
+  text-decoration: underline;
+}
+
+.rich-article-content h2,
+.rich-article-content h3 {
+  margin: 1.5rem 0 0.75rem;
+  color: white;
+  font-weight: 700;
+}
+
+.rich-article-content ul,
+.rich-article-content ol {
+  margin: 0.75rem 0 1rem 1.5rem;
+}
+
+.rich-article-content ul {
+  list-style: disc;
+}
+
+.rich-article-content ol {
+  list-style: decimal;
+}
+
+.rich-article-content a {
+  color: rgb(252 211 77);
+  text-decoration: underline;
+}
+
 @layer base {
   * {
     border-color: rgba(255, 215, 0, 0.08);

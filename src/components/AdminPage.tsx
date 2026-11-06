@@ -1,6 +1,11 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
+  Bold,
   Check,
+  Italic,
+  Link,
+  List,
+  ListOrdered,
   FileImage,
   FilePlus2,
   Eye,
@@ -12,6 +17,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { sanitizeRichText } from '../lib/richText';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   deleteArticle,
@@ -265,7 +271,7 @@ export function AdminPage() {
           <Input label="Headline" value={form.title} onChange={(value) => { updateForm('title', value); if (!editing) updateForm('slug', slugify(value)); }} required />
           <div className="grid gap-4 sm:grid-cols-2"><Input label="Slug" value={form.slug} onChange={(value) => updateForm('slug', value)} required /><Select label="Kategori" value={form.category} options={categories} onChange={(value) => updateForm('category', value)} /></div>
           <div><label className="mb-1.5 block text-xs font-semibold text-slate-300">Ringkasan</label><textarea value={form.excerpt} onChange={(event) => updateForm('excerpt', event.target.value)} rows={3} className="admin-control" required /></div>
-          <div><label className="mb-1.5 block text-xs font-semibold text-slate-300">Isi berita</label><textarea value={form.content} onChange={(event) => updateForm('content', event.target.value)} rows={7} className="admin-control" placeholder="Tulis isi artikel..." required /></div>
+          <RichTextEditor value={form.content} onChange={(value) => updateForm('content', value)} />
           <div className="grid gap-4 sm:grid-cols-2"><Select label="Status" value={form.status} options={statuses} onChange={(value) => updateForm('status', value as ArticleStatus)} /><Input label="Tags (pisahkan koma)" value={form.tags.join(', ')} onChange={(value) => updateForm('tags', value.split(',').map((tag) => tag.trim()).filter(Boolean))} /></div>
           {form.status === 'scheduled' && <Input label="Jadwal tayang" type="datetime-local" value={form.scheduled_at ? form.scheduled_at.slice(0, 16) : ''} onChange={(value) => updateForm('scheduled_at', value ? new Date(value).toISOString() : null)} required />}
           <div><label className="mb-1.5 block text-xs font-semibold text-slate-300">Cover image</label><div className="flex items-center gap-3"><label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-amber-400/20 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-400/10"><FilePlus2 className="h-4 w-4" /> Upload foto<input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleCover(file); }} /></label>{form.cover_image_url && <img src={form.cover_image_url} alt="Preview cover" className="h-10 w-16 rounded-lg object-cover" />}</div></div>
@@ -274,8 +280,33 @@ export function AdminPage() {
         </form>
       </section>
     </div>
-    {showPreview && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"><div className="ios-glass max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-amber-400/25 p-6 sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Preview artikel</p><h2 className="mt-2 text-3xl font-bold text-white">{form.title || 'Tanpa headline'}</h2></div><button onClick={() => setShowPreview(false)} className="text-slate-400 hover:text-white" aria-label="Tutup preview"><X className="h-5 w-5" /></button></div>{form.cover_image_url && <img src={form.cover_image_url} alt="" className="mt-6 h-56 w-full rounded-2xl object-cover" />}<p className="mt-6 text-lg text-slate-300">{form.excerpt || 'Belum ada ringkasan.'}</p><div className="mt-6 whitespace-pre-wrap text-sm leading-7 text-slate-400">{form.content || 'Belum ada isi artikel.'}</div></div></div>}
+    {showPreview && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"><div className="ios-glass max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-amber-400/25 p-6 sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Preview artikel</p><h2 className="mt-2 text-3xl font-bold text-white">{form.title || 'Tanpa headline'}</h2></div><button onClick={() => setShowPreview(false)} className="text-slate-400 hover:text-white" aria-label="Tutup preview"><X className="h-5 w-5" /></button></div>{form.cover_image_url && <img src={form.cover_image_url} alt="" className="mt-6 h-56 w-full rounded-2xl object-cover" />}<p className="mt-6 text-lg text-slate-300">{form.excerpt || 'Belum ada ringkasan.'}</p><div className="rich-article-content mt-6 text-sm leading-7 text-slate-400" dangerouslySetInnerHTML={{ __html: sanitizeRichText(form.content || '<p>Belum ada isi artikel.</p>') }} /></div></div>}
   </AdminShell>;
+}
+
+function RichTextEditor({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const editorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (editorRef.current && editorRef.current.innerHTML !== value) editorRef.current.innerHTML = value;
+  }, [value]);
+
+  const command = (name: string, commandValue?: string) => {
+    editorRef.current?.focus();
+    document.execCommand(name, false, commandValue);
+    onChange(editorRef.current?.innerHTML || '');
+  };
+
+  const addLink = () => {
+    const url = window.prompt('Masukkan URL (https://...)');
+    if (url && /^https?:\/\//i.test(url)) command('createLink', url);
+  };
+
+  return <div><label className="mb-1.5 block text-xs font-semibold text-slate-300">Isi berita</label><div className="overflow-hidden rounded-xl border border-amber-400/15 bg-white/5 focus-within:border-amber-400/50"><div className="flex flex-wrap gap-1 border-b border-white/10 p-2"><ToolbarButton label="Tebal" onClick={() => command('bold')}><Bold className="h-4 w-4" /></ToolbarButton><ToolbarButton label="Miring" onClick={() => command('italic')}><Italic className="h-4 w-4" /></ToolbarButton><ToolbarButton label="Garis bawah" onClick={() => command('underline')}><span className="text-sm font-bold underline">U</span></ToolbarButton><ToolbarButton label="Daftar" onClick={() => command('insertUnorderedList')}><List className="h-4 w-4" /></ToolbarButton><ToolbarButton label="Daftar bernomor" onClick={() => command('insertOrderedList')}><ListOrdered className="h-4 w-4" /></ToolbarButton><ToolbarButton label="Tautan" onClick={addLink}><Link className="h-4 w-4" /></ToolbarButton></div><div ref={editorRef} contentEditable onInput={() => onChange(editorRef.current?.innerHTML || '')} onBlur={() => onChange(editorRef.current?.innerHTML || '')} data-placeholder="Tulis isi artikel..." className="rich-editor min-h-44 p-3 text-sm leading-7 text-white outline-none" role="textbox" aria-multiline="true" /></div><p className="mt-1.5 text-[11px] text-slate-500">Gunakan toolbar untuk bold, italic, garis bawah, daftar, dan tautan.</p></div>;
+}
+
+function ToolbarButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+  return <button type="button" title={label} aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={onClick} className="rounded-lg p-2 text-slate-300 hover:bg-amber-400/15 hover:text-amber-300">{children}</button>;
 }
 
 function AdminShell({ children }: { children: ReactNode }) {

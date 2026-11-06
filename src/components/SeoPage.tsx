@@ -15,6 +15,7 @@ import {
 import { Footer } from './Footer';
 import { AnimatedBackground } from './AnimatedBackground';
 import { DynamicIsland } from './DynamicIsland';
+import { IOSDock } from './IOSDock';
 import { getCryptoPrices, type CryptoPriceData } from '../services/coingecko';
 import { getPublishedArticles, type Article } from '../services/articles';
 import logoImg from '../assets/logo.png';
@@ -261,6 +262,7 @@ export const SeoPage: React.FC<SeoPageProps> = ({ type }) => {
         )}
       </main>
       <div className="relative z-10"><Footer /></div>
+      <IOSDock />
       <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
       {selectedArticle && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={selectedArticle.title}>

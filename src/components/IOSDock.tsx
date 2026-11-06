@@ -4,11 +4,12 @@ import {
   Activity,
   Share2,
   Newspaper,
-  Mail,
   ChevronUp
 } from 'lucide-react';
 
 export const IOSDock: React.FC = () => {
+  const isHomePage = window.location.pathname === '/';
+
   const scrollTo = (id: string) => {
     if (id === 'top') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -20,12 +21,25 @@ export const IOSDock: React.FC = () => {
     }
   };
 
+  const homeDockItem = {
+    id: 'top',
+    label: 'Beranda',
+    icon: Home,
+    action: () => {
+      if (isHomePage) scrollTo('top');
+      else window.location.href = '/';
+    },
+  };
+
   const dockItems = [
+    homeDockItem,
+    ...(isHomePage
+      ? [
     {
-      id: 'top',
-      label: 'Beranda',
-      icon: Home,
-      action: () => scrollTo('top'),
+      id: 'latest-news',
+      label: 'Berita Terbaru',
+      icon: Newspaper,
+      action: () => scrollTo('latest-news'),
     },
     {
       id: 'market',
@@ -39,18 +53,8 @@ export const IOSDock: React.FC = () => {
       icon: Share2,
       action: () => scrollTo('socials'),
     },
-    {
-      id: 'latest-news',
-      label: 'Berita Terbaru',
-      icon: Newspaper,
-      action: () => scrollTo('latest-news'),
-    },
-    {
-      id: 'contact',
-      label: 'Email Resmi',
-      icon: Mail,
-      action: () => scrollTo('socials'),
-    },
+        ]
+      : []),
   ];
 
   return (
