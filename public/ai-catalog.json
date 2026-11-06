@@ -1,34 +1,40 @@
 {
-  "version": "1.0",
-  "name": "SeriusCryptoID",
-  "description": "Media independen berbahasa Indonesia tentang berita crypto, data market, edukasi aset digital, blockchain, regulasi, dan geopolitik.",
-  "url": "https://seriuscrypto.id/",
-  "language": "id-ID",
-  "publisher": {
-    "name": "SeriusCryptoID",
-    "url": "https://seriuscrypto.id/"
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "SeriusCryptoID",
+    "documentationUrl": "https://seriuscrypto.id/about",
+    "logoUrl": "https://seriuscrypto.id/logo.jpg"
   },
-  "resources": [
+  "entries": [
     {
-      "name": "Newsroom SeriusCryptoID",
-      "type": "collection",
+      "identifier": "urn:air:seriuscrypto.id:newsroom",
+      "displayName": "Newsroom SeriusCryptoID",
+      "type": "text/html",
       "url": "https://seriuscrypto.id/news",
-      "description": "Kumpulan artikel published tentang crypto, blockchain, market, regulasi, dan geopolitik.",
-      "access": "public"
+      "description": "Kumpulan berita berbahasa Indonesia tentang crypto, blockchain, market, regulasi, edukasi aset digital, dan geopolitik.",
+      "tags": ["crypto", "blockchain", "market", "regulasi", "geopolitik", "bahasa-indonesia"],
+      "capabilities": ["NewsDiscovery", "CryptoMarketInformation"],
+      "representativeQueries": [
+        "Berita crypto terbaru dalam bahasa Indonesia",
+        "Berita market dan blockchain Indonesia"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-11-06T00:00:00Z"
     },
     {
-      "name": "Artikel berita",
-      "type": "article",
-      "urlTemplate": "https://seriuscrypto.id/news/{slug}",
-      "description": "Halaman artikel individual dengan headline, ringkasan, tanggal, kategori, isi, dan metadata NewsArticle.",
-      "access": "public"
-    },
-    {
-      "name": "Sitemap",
-      "type": "sitemap",
+      "identifier": "urn:air:seriuscrypto.id:sitemap",
+      "displayName": "Sitemap publik SeriusCryptoID",
+      "type": "application/xml",
       "url": "https://seriuscrypto.id/sitemap.xml",
-      "description": "Daftar URL publik dan artikel published.",
-      "access": "public"
+      "description": "Daftar URL publik termasuk artikel berita yang sudah diterbitkan.",
+      "tags": ["sitemap", "published-content", "news"],
+      "capabilities": ["ContentDiscovery"],
+      "representativeQueries": [
+        "Temukan artikel published SeriusCryptoID",
+        "Daftar halaman berita SeriusCryptoID"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-11-06T00:00:00Z"
     }
   ]
 }
