@@ -26,6 +26,9 @@ export function App() {
   if (path.startsWith('/news/')) {
     return <ArticlePage slug={decodeURIComponent(path.slice('/news/'.length))} />;
   }
+  if (path.startsWith('/n/')) {
+    return <ArticlePage slug={decodeURIComponent(path.slice('/n/'.length))} isShortLink />;
+  }
   if (path === '/news' || path === '/about') {
     return <SeoPage type={path.slice(1) as 'news' | 'about'} />;
   }

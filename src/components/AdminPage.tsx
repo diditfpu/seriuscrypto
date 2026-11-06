@@ -35,6 +35,7 @@ const emptyArticle: ArticleInput = {
   slug: '',
   excerpt: '',
   content: '',
+  short_slug: null,
   cover_image_url: null,
   category: 'Market',
   tags: [],
@@ -50,6 +51,10 @@ const statuses: ArticleStatus[] = ['draft', 'published', 'scheduled', 'archived'
 
 function slugify(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
+}
+
+function shortSlugify(value: string) {
+  return value.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 40);
 }
 
 export function AdminPage() {
@@ -269,7 +274,7 @@ export function AdminPage() {
         <div className="mb-5 flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-widest text-amber-300">{editing ? 'Edit artikel' : 'Artikel baru'}</p><h2 className="mt-1 text-xl font-bold text-white">{editing ? 'Perbarui publikasi' : 'Tulis berita'}</h2></div>{editing && <button onClick={openNew} className="text-slate-500 hover:text-white"><X className="h-5 w-5" /></button>}</div>
         <form onSubmit={submitArticle} className="space-y-4">
           <Input label="Headline" value={form.title} onChange={(value) => { updateForm('title', value); if (!editing) updateForm('slug', slugify(value)); }} required />
-          <div className="grid gap-4 sm:grid-cols-2"><Input label="Slug" value={form.slug} onChange={(value) => updateForm('slug', value)} required /><Select label="Kategori" value={form.category} options={categories} onChange={(value) => updateForm('category', value)} /></div>
+          <div className="grid gap-4 sm:grid-cols-2"><Input label="Slug panjang" value={form.slug} onChange={(value) => updateForm('slug', value)} required /><Input label="Shortlink (opsional)" value={form.short_slug ?? ''} onChange={(value) => updateForm('short_slug', value ? shortSlugify(value) : null)} placeholder="contoh: btc-naik" /><Select label="Kategori" value={form.category} options={categories} onChange={(value) => updateForm('category', value)} /></div>
           <div><label className="mb-1.5 block text-xs font-semibold text-slate-300">Ringkasan</label><textarea value={form.excerpt} onChange={(event) => updateForm('excerpt', event.target.value)} rows={3} className="admin-control" required /></div>
           <RichTextEditor value={form.content} onChange={(value) => updateForm('content', value)} />
           <div className="grid gap-4 sm:grid-cols-2"><Select label="Status" value={form.status} options={statuses} onChange={(value) => updateForm('status', value as ArticleStatus)} /><Input label="Tags (pisahkan koma)" value={form.tags.join(', ')} onChange={(value) => updateForm('tags', value.split(',').map((tag) => tag.trim()).filter(Boolean))} /></div>
@@ -317,8 +322,8 @@ function Notice({ title, children, danger = false }: { title: string; children: 
   return <div className={`mb-5 flex gap-2 rounded-xl border p-3 text-sm ${danger ? 'border-rose-400/20 bg-rose-500/10 text-rose-300' : 'border-emerald-400/20 bg-emerald-500/10 text-emerald-300'}`}><Check className="mt-0.5 h-4 w-4 shrink-0" /><span><strong>{title}:</strong> {children}</span></div>;
 }
 
-function Input({ label, value, onChange, type = 'text', required = false }: { label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean }) {
-  return <label className="block"><span className="mb-1.5 block text-xs font-semibold text-slate-300">{label}</span><input type={type} value={value} onChange={(event) => onChange(event.target.value)} className="admin-control" required={required} /></label>;
+function Input({ label, value, onChange, type = 'text', required = false, placeholder }: { label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean; placeholder?: string }) {
+  return <label className="block"><span className="mb-1.5 block text-xs font-semibold text-slate-300">{label}</span><input type={type} value={value} onChange={(event) => onChange(event.target.value)} className="admin-control" required={required} placeholder={placeholder} /></label>;
 }
 
 function Select({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (value: string) => void }) {

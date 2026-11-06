@@ -6,6 +6,7 @@ export type Article = {
   id: string;
   title: string;
   slug: string;
+  short_slug: string | null;
   excerpt: string;
   content: string;
   cover_image_url: string | null;
@@ -47,6 +48,18 @@ export async function getPublishedArticleBySlug(slug: string) {
     .from('articles')
     .select('*')
     .eq('slug', slug)
+    .eq('status', 'published')
+    .maybeSingle();
+
+  if (error) throw new Error(`Gagal memuat artikel: ${error.message}`);
+  return data as Article | null;
+}
+
+export async function getPublishedArticleByShortSlug(shortSlug: string) {
+  const { data, error } = await requireSupabase()
+    .from('articles')
+    .select('*')
+    .eq('short_slug', shortSlug)
     .eq('status', 'published')
     .maybeSingle();
 

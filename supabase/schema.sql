@@ -13,6 +13,7 @@ create table public.articles (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   slug text not null unique,
+  short_slug text unique,
   excerpt text not null default '',
   content text not null default '',
   cover_image_url text,

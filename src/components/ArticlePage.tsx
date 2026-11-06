@@ -5,7 +5,7 @@ import { DynamicIsland } from './DynamicIsland';
 import { Footer } from './Footer';
 import { IOSDock } from './IOSDock';
 import { getCryptoPrices, type CryptoPriceData } from '../services/coingecko';
-import { getPublishedArticleBySlug, getPublishedArticles, incrementArticleView, type Article } from '../services/articles';
+import { getPublishedArticleByShortSlug, getPublishedArticleBySlug, getPublishedArticles, incrementArticleView, type Article } from '../services/articles';
 import { getActivePopup, type PopupSettings } from '../services/popup';
 import logoImg from '../assets/logo.png';
 import { sanitizeRichText } from '../lib/richText';
@@ -40,7 +40,7 @@ function updateArticleMetadata(article: Article) {
   canonical.href = url;
 }
 
-export function ArticlePage({ slug }: { slug: string }) {
+export function ArticlePage({ slug, isShortLink = false }: { slug: string; isShortLink?: boolean }) {
   const [article, setArticle] = useState<Article | null>(null);
   const [prices, setPrices] = useState<Record<string, CryptoPriceData>>({});
   const [isLive, setIsLive] = useState(true);
@@ -51,7 +51,7 @@ export function ArticlePage({ slug }: { slug: string }) {
 
   useEffect(() => {
     let isMounted = true;
-    getPublishedArticleBySlug(slug)
+    (isShortLink ? getPublishedArticleByShortSlug(slug) : getPublishedArticleBySlug(slug))
       .then((result) => {
         if (!isMounted) return;
         if (!result) {
@@ -80,7 +80,7 @@ export function ArticlePage({ slug }: { slug: string }) {
     return () => {
       isMounted = false;
     };
-  }, [slug]);
+  }, [isShortLink, slug]);
 
   useEffect(() => {
     getActivePopup()
