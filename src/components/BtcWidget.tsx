@@ -72,6 +72,11 @@ export const BtcWidget: React.FC<BtcWidgetProps> = ({
       <div className="absolute -inset-1 bg-gradient-to-r from-amber-500/25 via-yellow-500/15 to-amber-600/20 rounded-[36px] blur-xl opacity-75"></div>
 
       <div className="relative ios-glass rounded-[32px] p-5 sm:p-7 border border-amber-400/20 overflow-hidden transition-all duration-300 hover:border-amber-400/35">
+        {!isLoading && !prices.bitcoin?.source?.includes('live') && (
+          <div className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-3 py-2 text-xs text-amber-200">
+            Data market sementara — koneksi ke sumber harga live sedang tidak tersedia.
+          </div>
+        )}
         {/* Subtle gold specular reflection highlight */}
         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-amber-300/40 to-transparent"></div>
 

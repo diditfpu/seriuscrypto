@@ -78,8 +78,8 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
           }}
           className={`transition-all duration-300 ease-out select-none ${
             isExpanded
-              ? 'w-full max-w-md bg-[#0c0e14]/95 backdrop-blur-3xl border border-amber-400/30 shadow-2xl shadow-black/90 rounded-[24px] p-3.5 sm:p-4 text-white ring-1 ring-amber-400/20'
-              : 'ios-glass-pill max-w-full rounded-full text-white/95 px-3 py-2 sm:px-5 sm:py-2.5 flex items-center gap-2.5 sm:gap-4 cursor-pointer hover:border-amber-400/50 hover:shadow-lg hover:shadow-amber-500/10 active:scale-[0.98]'
+              ? 'box-border w-[calc(100vw-1.5rem)] max-h-[calc(100vh-1.5rem)] max-h-[calc(100dvh-1.5rem)] max-w-md overflow-y-auto overscroll-contain bg-[#0c0e14]/95 backdrop-blur-3xl border border-amber-400/30 shadow-2xl shadow-black/90 rounded-[24px] p-3.5 sm:p-4 text-white ring-1 ring-amber-400/20'
+              : 'ios-glass-pill box-border max-w-[calc(100vw-1rem)] rounded-full text-white/95 px-3 py-2 sm:px-5 sm:py-2.5 flex items-center gap-2.5 sm:gap-4 cursor-pointer hover:border-amber-400/50 hover:shadow-lg hover:shadow-amber-500/10 active:scale-[0.98]'
           }`}
         >
           {!isExpanded ? (

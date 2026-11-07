@@ -92,7 +92,7 @@ export const SeoPage: React.FC<SeoPageProps> = ({ type }) => {
         const priceData = await getCryptoPrices();
         if (isMounted) {
           setPrices(priceData);
-          setIsLive(true);
+          setIsLive(!Object.values(priceData).some((price) => price.source === 'fallback'));
         }
       } catch (error) {
         console.error('News header price fetch error:', error);

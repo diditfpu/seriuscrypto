@@ -12,6 +12,7 @@ export interface CryptoPriceData {
   idr_24h_change: number;
   usd_24h_vol?: number;
   last_updated_at?: number;
+  source?: 'live' | 'fallback';
 }
 
 export interface MarketChartPoint {
@@ -27,6 +28,17 @@ interface CacheEntry<T> {
 
 const cache: { [key: string]: CacheEntry<any> } = {};
 const CACHE_TTL_MS = 45000; // 45 seconds cache
+const REQUEST_TIMEOUT_MS = 10000;
+
+async function fetchWithTimeout(url: string) {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
 
 function getCached<T>(key: string): T | null {
   const entry = cache[key];
@@ -50,7 +62,7 @@ export async function getCryptoPrices(): Promise<Record<string, CryptoPriceData>
 
   try {
     const url = `${BASE_URL}?type=prices`;
-    const res = await fetch(url);
+    const res = await fetchWithTimeout(url);
     if (!res.ok) {
       throw new Error(`CoinGecko HTTP ${res.status}: ${res.statusText}`);
     }
@@ -80,6 +92,7 @@ export async function getCryptoPrices(): Promise<Record<string, CryptoPriceData>
           idr_24h_change: data[id]?.idr_24h_change ?? 0,
           usd_24h_vol: data[id]?.usd_24h_vol,
           last_updated_at: data[id]?.last_updated_at,
+          source: 'live',
         };
         return prices;
       },
@@ -105,6 +118,7 @@ export async function getCryptoPrices(): Promise<Record<string, CryptoPriceData>
         idr_24h_change: 3.51,
         usd_24h_vol: 38500000000,
         last_updated_at: Math.floor(Date.now() / 1000),
+        source: 'fallback',
       },
       ethereum: {
         id: 'ethereum',
@@ -116,6 +130,7 @@ export async function getCryptoPrices(): Promise<Record<string, CryptoPriceData>
         idr_24h_change: 2.22,
         usd_24h_vol: 19500000000,
         last_updated_at: Math.floor(Date.now() / 1000),
+        source: 'fallback',
       },
       solana: {
         id: 'solana',
@@ -128,12 +143,12 @@ export async function getCryptoPrices(): Promise<Record<string, CryptoPriceData>
         usd_24h_vol: 6100000000,
         last_updated_at: Math.floor(Date.now() / 1000),
       },
-      binancecoin: { id: 'binancecoin', name: 'BNB', symbol: 'BNB', usd: 620, idr: 10000000, usd_24h_change: 0, idr_24h_change: 0 },
-      ripple: { id: 'ripple', name: 'XRP', symbol: 'XRP', usd: 2.2, idr: 35000, usd_24h_change: 0, idr_24h_change: 0 },
-      dogecoin: { id: 'dogecoin', name: 'Dogecoin', symbol: 'DOGE', usd: 0.18, idr: 2900, usd_24h_change: 0, idr_24h_change: 0 },
-      cardano: { id: 'cardano', name: 'Cardano', symbol: 'ADA', usd: 0.65, idr: 10500, usd_24h_change: 0, idr_24h_change: 0 },
-      'avalanche-2': { id: 'avalanche-2', name: 'Avalanche', symbol: 'AVAX', usd: 35, idr: 570000, usd_24h_change: 0, idr_24h_change: 0 },
-      chainlink: { id: 'chainlink', name: 'Chainlink', symbol: 'LINK', usd: 18, idr: 290000, usd_24h_change: 0, idr_24h_change: 0 },
+      binancecoin: { id: 'binancecoin', name: 'BNB', symbol: 'BNB', usd: 620, idr: 10000000, usd_24h_change: 0, idr_24h_change: 0, source: 'fallback' },
+      ripple: { id: 'ripple', name: 'XRP', symbol: 'XRP', usd: 2.2, idr: 35000, usd_24h_change: 0, idr_24h_change: 0, source: 'fallback' },
+      dogecoin: { id: 'dogecoin', name: 'Dogecoin', symbol: 'DOGE', usd: 0.18, idr: 2900, usd_24h_change: 0, idr_24h_change: 0, source: 'fallback' },
+      cardano: { id: 'cardano', name: 'Cardano', symbol: 'ADA', usd: 0.65, idr: 10500, usd_24h_change: 0, idr_24h_change: 0, source: 'fallback' },
+      'avalanche-2': { id: 'avalanche-2', name: 'Avalanche', symbol: 'AVAX', usd: 35, idr: 570000, usd_24h_change: 0, idr_24h_change: 0, source: 'fallback' },
+      chainlink: { id: 'chainlink', name: 'Chainlink', symbol: 'LINK', usd: 18, idr: 290000, usd_24h_change: 0, idr_24h_change: 0, source: 'fallback' },
     };
   }
 }
@@ -145,7 +160,7 @@ export async function getBtcMarketChart(days: number = 7): Promise<MarketChartPo
 
   try {
     const url = `${BASE_URL}?type=chart&days=${days}`;
-    const res = await fetch(url);
+    const res = await fetchWithTimeout(url);
     if (!res.ok) {
       throw new Error(`Chart fetch status: ${res.status}`);
     }

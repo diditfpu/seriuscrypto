@@ -36,7 +36,15 @@ export function App() {
 }
 
 function PageLoading() {
-  return <div className="flex min-h-screen items-center justify-center bg-[#08090c] text-sm text-amber-300">Memuat halaman...</div>;
+  return (
+    <div className="page-loading" role="status" aria-live="polite">
+      <div className="page-loading__mark">
+        <img src="/logo.jpg" alt="" width="64" height="64" />
+      </div>
+      <p>SeriusCryptoID</p>
+      <span>Menyiapkan halaman...</span>
+    </div>
+  );
 }
 
 function HomeApp() {
@@ -56,7 +64,7 @@ function HomeApp() {
       setPrices(priceData);
       setChartPoints(chartData);
       setLastUpdated(new Date());
-      setIsLive(true);
+      setIsLive(!Object.values(priceData).some((price) => price.source === 'fallback'));
     } catch (err) {
       console.error('Data fetch error:', err);
       setIsLive(false);

@@ -6,6 +6,7 @@ import { ArticleImage } from './ArticleImage';
 export function LatestNews() {
   const [articles, setArticles] = useState<ArticleSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -16,6 +17,7 @@ export function LatestNews() {
       })
       .catch((error: unknown) => {
         console.error('Latest news fetch error:', error);
+        if (isMounted) setError(error instanceof Error ? error.message : 'Berita gagal dimuat.');
       })
       .finally(() => {
         if (isMounted) setIsLoading(false);
@@ -68,7 +70,8 @@ export function LatestNews() {
             </div>
           </a>
         ))}
-        {!isLoading && articles.length === 0 && <div className="w-full rounded-2xl border border-dashed border-amber-400/20 p-8 text-center text-sm text-slate-500">Belum ada berita yang dipublikasikan.</div>}
+        {!isLoading && error && <div className="w-full rounded-2xl border border-rose-400/20 bg-rose-500/10 p-8 text-center text-sm text-rose-300">{error}</div>}
+        {!isLoading && !error && articles.length === 0 && <div className="w-full rounded-2xl border border-dashed border-amber-400/20 p-8 text-center text-sm text-slate-500">Belum ada berita yang dipublikasikan.</div>}
       </div>
     </section>
   );

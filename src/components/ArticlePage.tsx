@@ -95,7 +95,7 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
         const priceData = await getCryptoPrices();
         if (isMounted) {
           setPrices(priceData);
-          setIsLive(true);
+          setIsLive(!Object.values(priceData).some((price) => price.source === 'fallback'));
         }
       } catch (priceError) {
         console.error('Article header price fetch error:', priceError);
