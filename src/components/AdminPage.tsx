@@ -2,8 +2,6 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import {
   Bold,
   Check,
-  CheckCircle2,
-  AlertTriangle,
   Italic,
   Link,
   List,
@@ -129,20 +127,6 @@ export function AdminPage() {
     scheduled: articles.filter((article) => article.status === 'scheduled').length,
   };
 
-  const seoAudit = useMemo(() => {
-    const title = form.seo_title?.trim() || form.title.trim();
-    const description = form.seo_description?.trim() || form.excerpt.trim();
-    const checks = [
-      { label: 'Headline 30–70 karakter', passed: form.title.trim().length >= 30 && form.title.trim().length <= 70 },
-      { label: 'SEO title 30–60 karakter', passed: title.length >= 30 && title.length <= 60 },
-      { label: 'SEO description 120–160 karakter', passed: description.length >= 120 && description.length <= 160 },
-      { label: 'Slug tersedia dan bersih', passed: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(form.slug.trim()) },
-      { label: 'Ringkasan informatif', passed: form.excerpt.trim().length >= 80 },
-      { label: 'Cover image tersedia', passed: Boolean(form.cover_image_url) },
-    ];
-    return { checks, passed: checks.filter((check) => check.passed).length, total: checks.length };
-  }, [form]);
-
   const updateForm = <K extends keyof ArticleInput>(key: K, value: ArticleInput[K]) => {
     setForm((current) => ({ ...current, [key]: value }));
   };
@@ -163,10 +147,6 @@ export function AdminPage() {
 
   const submitArticle = async (event: FormEvent) => {
     event.preventDefault();
-    if (form.status === 'published' && seoAudit.passed < seoAudit.total) {
-      setError('Lengkapi semua indikator SEO sebelum menerbitkan artikel.');
-      return;
-    }
     setLoading(true);
     setError('');
     try {
@@ -302,13 +282,6 @@ export function AdminPage() {
           {form.status === 'scheduled' && <Input label="Jadwal tayang" type="datetime-local" value={form.scheduled_at ? form.scheduled_at.slice(0, 16) : ''} onChange={(value) => updateForm('scheduled_at', value ? new Date(value).toISOString() : null)} required />}
           <div><label className="mb-1.5 block text-xs font-semibold text-slate-300">Cover image</label><div className="flex flex-wrap items-center gap-3"><label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-amber-400/20 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-400/10"><FilePlus2 className="h-4 w-4" /> Upload foto<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleCover(file); }} /></label>{form.cover_image_url && <img src={getOptimizedImageUrl(form.cover_image_url, 160, 60)} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = form.cover_image_url || ''; }} alt="Preview cover" width="160" height="96" loading="lazy" decoding="async" className="h-10 w-16 rounded-lg object-cover" />}</div><p className="mt-1.5 text-[11px] text-slate-500">JPG, PNG, WebP, atau AVIF. Maksimal 5 MB; gambar akan dikompresi ke WebP.</p></div>
           <div className="grid gap-4 sm:grid-cols-2"><Input label="SEO title" value={form.seo_title ?? ''} onChange={(value) => updateForm('seo_title', value || null)} /><Input label="SEO description" value={form.seo_description ?? ''} onChange={(value) => updateForm('seo_description', value || null)} /></div>
-          <div className="rounded-2xl border border-amber-400/15 bg-amber-400/[0.04] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div><p className="text-xs font-bold uppercase tracking-widest text-amber-300">SEO readiness</p><p className="mt-1 text-xs text-slate-500">{seoAudit.passed}/{seoAudit.total} indikator terpenuhi{form.status === 'published' ? ' · wajib lengkap untuk publish' : ''}</p></div>
-              <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${seoAudit.passed === seoAudit.total ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-400/15 text-amber-300'}`}>{seoAudit.passed === seoAudit.total ? 'Siap SEO' : 'Perlu diperbaiki'}</span>
-            </div>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">{seoAudit.checks.map((check) => <li key={check.label} className={`flex items-center gap-2 text-xs ${check.passed ? 'text-emerald-300' : 'text-slate-400'}`}>{check.passed ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> : <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-300" />}{check.label}</li>)}</ul>
-          </div>
           <div className="flex flex-col gap-2 sm:flex-row"><button type="button" onClick={() => setShowPreview(true)} className="flex-1 rounded-xl border border-amber-400/20 px-4 py-3 text-sm font-bold text-amber-300 hover:bg-amber-400/10">Preview</button><button disabled={loading} className="flex-1 rounded-xl bg-amber-400 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-50">{loading ? 'Menyimpan...' : editing ? 'Simpan perubahan' : 'Simpan artikel'}</button></div>
         </form>
       </section>
