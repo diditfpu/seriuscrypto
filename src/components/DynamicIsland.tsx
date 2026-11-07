@@ -121,9 +121,8 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
               </div>
 
               {/* Elegant Pill Action Indicator */}
-              <div className="flex items-center gap-1 text-[11px] text-amber-300/80 bg-amber-500/10 hover:bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-400/20 transition-colors">
-                <span className="font-medium text-[10px]">Detail</span>
-                <ChevronDown className="w-3 h-3 text-amber-400" />
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-amber-400/20 bg-amber-500/10 text-amber-300/80 transition-colors hover:bg-amber-500/20" aria-label="Buka detail">
+                <ChevronDown className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
               </div>
             </>
           ) : (
