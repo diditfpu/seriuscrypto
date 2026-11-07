@@ -55,6 +55,24 @@
   pointer-events: none;
 }
 
+.rich-editor ul,
+.rich-editor ol {
+  margin: 0.75rem 0 1rem 1.5rem;
+  padding-left: 1rem;
+}
+
+.rich-editor ul {
+  list-style: disc;
+}
+
+.rich-editor ol {
+  list-style: decimal;
+}
+
+.rich-editor li {
+  padding-left: 0.25rem;
+}
+
 .rich-article-content p {
   margin: 0 0 1rem;
 }
