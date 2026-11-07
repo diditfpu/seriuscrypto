@@ -7,9 +7,8 @@ import { IOSDock } from './IOSDock';
 import { getCryptoPrices, type CryptoPriceData } from '../services/coingecko';
 import { getPublishedArticleByShortSlug, getPublishedArticleBySlug, getPublishedArticles, incrementArticleView, type Article, type ArticleSummary } from '../services/articles';
 import { getActivePopup, type PopupSettings } from '../services/popup';
-import logoImg from '../assets/logo.jpg';
 import { sanitizeRichText } from '../lib/richText';
-import { getOptimizedImageUrl } from '../lib/media';
+import { ArticleImage } from './ArticleImage';
 
 const SITE_URL = 'https://seriuscrypto.id';
 
@@ -161,7 +160,7 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
               <span>•</span><span className="inline-flex items-center gap-1.5"><Eye className="h-3.5 w-3.5" /> {article.views_count.toLocaleString('id-ID')} pembaca</span>
                 </div>
                 <div className="mt-8 overflow-hidden rounded-3xl border border-amber-400/15 bg-white/[0.03] shadow-2xl shadow-black/30">
-                  <img src={article.cover_image_url ? getOptimizedImageUrl(article.cover_image_url, 1200, 80) : logoImg} alt={article.title} width="1200" height="675" fetchPriority="high" decoding="async" className="max-h-[34rem] min-h-48 w-full object-cover sm:min-h-0" />
+                  <ArticleImage url={article.cover_image_url} alt={article.title} width={1200} quality={80} height={675} fetchPriority="high" decoding="async" className="max-h-[34rem] min-h-48 w-full object-cover sm:min-h-0" />
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 py-3 text-xs text-slate-500">
                     <span className="break-words">Foto: SeriusCryptoID newsroom</span>
                     <button type="button" onClick={() => void shareArticle()} className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200"><Share2 className="h-3.5 w-3.5" /> {copied ? 'Link disalin' : 'Bagikan'}</button>
@@ -177,7 +176,7 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
               </div>
               <aside className="space-y-5">
                 {activePopup && <div className="overflow-hidden rounded-3xl border border-amber-400/25 bg-amber-400/[0.07]">
-                  {activePopup.image_url && <img src={getOptimizedImageUrl(activePopup.image_url, 640, 65)} alt={activePopup.headline} width="640" height="360" loading="lazy" decoding="async" className="h-36 w-full object-cover" />}
+                  {activePopup.image_url && <ArticleImage url={activePopup.image_url} alt={activePopup.headline} width={640} quality={65} height={360} loading="lazy" decoding="async" className="h-36 w-full object-cover" />}
                   <div className="p-5">
                     <p className="text-xs font-bold uppercase tracking-widest text-amber-300">Info terkini</p>
                     <h2 className="mt-3 text-lg font-bold leading-snug text-white">{activePopup.headline}</h2>
@@ -203,7 +202,7 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
                     <SocialLink label="Facebook" href="https://www.facebook.com/seriuscryptoid/" icon={<FacebookIcon />} />
                   </div>
                 </div>
-                {relatedArticles.length > 0 && <div className="rounded-3xl border border-amber-400/10 bg-white/[0.025] p-5"><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Baca juga</p><div className="mt-4 space-y-4">                {relatedArticles.map((related) => <a key={related.id} href={`/news/${encodeURIComponent(related.slug)}`} className="group flex gap-3"><div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-white/10">{related.cover_image_url && <img src={getOptimizedImageUrl(related.cover_image_url, 160, 65)} alt={related.title} width="160" height="96" loading="lazy" decoding="async" className="h-full w-full object-cover" />}</div><span className="text-sm font-semibold leading-snug text-slate-300 group-hover:text-amber-300">{related.title}<ArrowUpRight className="ml-1 inline h-3.5 w-3.5" /></span></a>)}</div></div>}
+                {relatedArticles.length > 0 && <div className="rounded-3xl border border-amber-400/10 bg-white/[0.025] p-5"><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Baca juga</p><div className="mt-4 space-y-4">                {relatedArticles.map((related) => <a key={related.id} href={`/news/${encodeURIComponent(related.slug)}`} className="group flex gap-3"><div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-white/10">{related.cover_image_url && <ArticleImage url={related.cover_image_url} alt={related.title} width={160} height={96} quality={65} loading="lazy" decoding="async" className="h-full w-full object-cover" />}</div><span className="text-sm font-semibold leading-snug text-slate-300 group-hover:text-amber-300">{related.title}<ArrowUpRight className="ml-1 inline h-3.5 w-3.5" /></span></a>)}</div></div>}
               </aside>
             </div>
           </article>

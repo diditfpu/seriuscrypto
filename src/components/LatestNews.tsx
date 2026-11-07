@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Eye, Newspaper } from 'lucide-react';
 import { getPublishedArticles, type ArticleSummary } from '../services/articles';
-import { getOptimizedImageUrl } from '../lib/media';
+import { ArticleImage } from './ArticleImage';
 
 export function LatestNews() {
   const [articles, setArticles] = useState<ArticleSummary[]>([]);
@@ -59,7 +59,7 @@ export function LatestNews() {
         {!isLoading && articles.map((article) => (
           <a key={article.id} href={`/news/${encodeURIComponent(article.slug)}`} className="group min-w-[280px] snap-start overflow-hidden rounded-2xl border border-amber-400/10 bg-white/[0.04] transition hover:-translate-y-1 hover:border-amber-400/40 sm:min-w-[320px]">
             <div className="h-40 overflow-hidden bg-white/5">
-              {article.cover_image_url ? <img src={getOptimizedImageUrl(article.cover_image_url, 640)} alt={article.title} width="640" height="360" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-slate-600"><Newspaper className="h-8 w-8" /></div>}
+              {article.cover_image_url ? <ArticleImage url={article.cover_image_url} alt={article.title} width={640} height={360} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-slate-600"><Newspaper className="h-8 w-8" /></div>}
             </div>
             <div className="p-4">
               <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">{article.category}</span>

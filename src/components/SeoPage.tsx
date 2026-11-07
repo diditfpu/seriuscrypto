@@ -23,8 +23,7 @@ import { DynamicIsland } from './DynamicIsland';
 import { IOSDock } from './IOSDock';
 import { getCryptoPrices, type CryptoPriceData } from '../services/coingecko';
 import { getPublishedArticles, type ArticleSummary } from '../services/articles';
-import logoImg from '../assets/logo.jpg';
-import { getOptimizedImageUrl } from '../lib/media';
+import { ArticleImage } from './ArticleImage';
 
 const SITE_URL = 'https://seriuscrypto.id';
 
@@ -199,7 +198,7 @@ export const SeoPage: React.FC<SeoPageProps> = ({ type }) => {
                 className="group mt-10 w-full overflow-hidden rounded-3xl ios-glass text-left border border-amber-400/20 hover:border-amber-300/50 transition-colors"
               >
                 <div className="grid md:grid-cols-[1.15fr_1fr]">
-                  <img src={featuredArticle.cover_image_url ? getOptimizedImageUrl(featuredArticle.cover_image_url, 960) : logoImg} alt={featuredArticle.title} width="960" height="540" fetchPriority="high" decoding="async" className="h-56 w-full object-cover md:h-full md:min-h-72 transition-transform duration-500 group-hover:scale-105" />
+                  <ArticleImage url={featuredArticle.cover_image_url} alt={featuredArticle.title} width={960} height={540} fetchPriority="high" decoding="async" className="h-56 w-full object-cover md:h-full md:min-h-72 transition-transform duration-500 group-hover:scale-105" />
                   <div className="p-6 sm:p-8">
                     <span className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Berita utama</span>
                     <h2 className="mt-4 text-2xl sm:text-3xl font-bold leading-tight text-white">{featuredArticle.title}</h2>
@@ -231,7 +230,7 @@ export const SeoPage: React.FC<SeoPageProps> = ({ type }) => {
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
               {!isArticlesLoading && filteredArticles.filter((article) => article.id !== featuredArticle?.id).map((article) => (
                 <button key={article.id} type="button"                 onClick={() => openArticle(article)} className="group overflow-hidden rounded-2xl ios-glass-subtle text-left border border-amber-400/10 hover:border-amber-300/40 transition-colors">
-                  <img src={article.cover_image_url ? getOptimizedImageUrl(article.cover_image_url, 640) : logoImg} alt={article.title} width="640" height="360" loading="lazy" decoding="async" className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <ArticleImage url={article.cover_image_url} alt={article.title} width={640} height={360} loading="lazy" decoding="async" className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   <div className="p-5">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300"><Tag className="w-3 h-3" /> {article.category}</span>
                     <h3 className="mt-3 text-lg font-bold leading-snug text-white">{article.title}</h3>
@@ -330,7 +329,7 @@ export const SeoPage: React.FC<SeoPageProps> = ({ type }) => {
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={selectedArticle.title}>
           <div className="ios-glass max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-amber-400/25">
             <div className="relative">
-              <img src={selectedArticle.cover_image_url ? getOptimizedImageUrl(selectedArticle.cover_image_url, 800) : logoImg} alt={selectedArticle.title} width="800" height="450" loading="lazy" decoding="async" className="h-52 w-full object-cover sm:h-64" />
+              <ArticleImage url={selectedArticle.cover_image_url} alt={selectedArticle.title} width={800} height={450} loading="lazy" decoding="async" className="h-52 w-full object-cover sm:h-64" />
               <button type="button" onClick={() => setSelectedArticle(null)} aria-label="Tutup berita" className="absolute right-4 top-4 rounded-full bg-slate-950/80 p-2 text-white hover:text-amber-300"><X className="h-5 w-5" /></button>
             </div>
             <div className="p-6 sm:p-8">
