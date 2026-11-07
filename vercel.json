@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/news/:slug",
+      "destination": "/api/article?slug=:slug"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
     },

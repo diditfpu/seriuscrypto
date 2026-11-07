@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { getActivePopup, type PopupSettings } from '../services/popup';
+import { getOptimizedImageUrl } from '../lib/media';
 
 const SESSION_KEY = 'seriuscrypto-popup-seen';
 
 function getPopupImageUrl(url: string) {
   if (!url.includes('/storage/v1/object/public/')) return url;
-  const optimizedPath = url.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/');
-  return `${optimizedPath}${optimizedPath.includes('?') ? '&' : '?'}width=640&quality=60`;
+  return getOptimizedImageUrl(url, 640, 60);
 }
 
 export function AnnouncementPopup() {

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import {
   Bold,
   Check,
+  CheckCircle2,
+  AlertTriangle,
   Italic,
   Link,
   List,
@@ -29,6 +31,7 @@ import {
   type ArticleStatus,
 } from '../services/articles';
 import { getAdminPopup, savePopup, type PopupSettings } from '../services/popup';
+import { getOptimizedImageUrl } from '../lib/media';
 
 const emptyArticle: ArticleInput = {
   title: '',
@@ -126,6 +129,20 @@ export function AdminPage() {
     scheduled: articles.filter((article) => article.status === 'scheduled').length,
   };
 
+  const seoAudit = useMemo(() => {
+    const title = form.seo_title?.trim() || form.title.trim();
+    const description = form.seo_description?.trim() || form.excerpt.trim();
+    const checks = [
+      { label: 'Headline 30–70 karakter', passed: form.title.trim().length >= 30 && form.title.trim().length <= 70 },
+      { label: 'SEO title 30–60 karakter', passed: title.length >= 30 && title.length <= 60 },
+      { label: 'SEO description 120–160 karakter', passed: description.length >= 120 && description.length <= 160 },
+      { label: 'Slug tersedia dan bersih', passed: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(form.slug.trim()) },
+      { label: 'Ringkasan informatif', passed: form.excerpt.trim().length >= 80 },
+      { label: 'Cover image tersedia', passed: Boolean(form.cover_image_url) },
+    ];
+    return { checks, passed: checks.filter((check) => check.passed).length, total: checks.length };
+  }, [form]);
+
   const updateForm = <K extends keyof ArticleInput>(key: K, value: ArticleInput[K]) => {
     setForm((current) => ({ ...current, [key]: value }));
   };
@@ -146,6 +163,10 @@ export function AdminPage() {
 
   const submitArticle = async (event: FormEvent) => {
     event.preventDefault();
+    if (form.status === 'published' && seoAudit.passed < seoAudit.total) {
+      setError('Lengkapi semua indikator SEO sebelum menerbitkan artikel.');
+      return;
+    }
     setLoading(true);
     setError('');
     try {
@@ -261,13 +282,13 @@ export function AdminPage() {
         <Input label="Headline popup" value={popupHeadline} onChange={setPopupHeadline} required />
         <Input label="Link tujuan (https://...)" type="url" value={popupTargetUrl} onChange={setPopupTargetUrl} />
         <button disabled={loading || !popup} className="rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-50">{loading ? 'Menyimpan...' : 'Simpan popup'}</button>
-        <div className="lg:col-span-3"><label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-amber-400/20 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-400/10"><FileImage className="h-4 w-4" /> Upload gambar popup<input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void handlePopupImage(file); }} /></label>{popupImageUrl && <img src={popupImageUrl} alt="Preview popup" className="mt-3 h-28 w-48 rounded-xl object-cover" />}</div>
+        <div className="lg:col-span-3"><label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-amber-400/20 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-400/10"><FileImage className="h-4 w-4" /> Upload gambar popup<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void handlePopupImage(file); }} /></label>{popupImageUrl && <img src={getOptimizedImageUrl(popupImageUrl, 320, 60)} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = popupImageUrl; }} alt={popupHeadline || 'Preview popup'} width="320" height="180" loading="lazy" decoding="async" className="mt-3 h-28 w-48 rounded-xl object-cover" />}</div>
       </form>
     </section>
     <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(260px,0.65fr)_minmax(0,2fr)]">
       <section className="ios-glass-subtle rounded-3xl border border-amber-400/10 p-5 sm:p-6">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row"><label className="relative flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari artikel..." className="w-full rounded-xl border border-amber-400/15 bg-white/5 py-2.5 pl-9 pr-3 text-sm text-white outline-none focus:border-amber-400/50" /></label><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as 'all' | ArticleStatus)} className="rounded-xl border border-amber-400/15 bg-slate-900 px-3 py-2 text-sm text-slate-200 outline-none"><option value="all">Semua status</option>{statuses.map((status) => <option key={status} value={status}>{status}</option>)}</select></div>
-        <div className="max-h-[34rem] space-y-2 overflow-y-auto pr-1">{visibleArticles.map((article) => <div key={article.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)_4.5rem] items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.03] p-2.5 transition hover:border-amber-400/20 hover:bg-white/[0.05]"><div className="h-14 w-14 overflow-hidden rounded-xl bg-white/5">{article.cover_image_url ? <img src={article.cover_image_url} alt="" className="h-full w-full object-cover" /> : <FileImage className="mx-auto mt-4 h-5 w-5 text-slate-600" />}</div><div className="min-w-0"><p className="truncate text-sm font-bold leading-5 text-white" title={article.title}>{article.title}</p><p className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-[11px] text-slate-500"><span className="truncate">{article.category}</span><span>·</span><StatusBadge status={article.status} /><span>·</span><Eye className="h-3 w-3 shrink-0" /><span>{article.views_count.toLocaleString('id-ID')}</span></p></div><div className="flex justify-end gap-0.5"><button onClick={() => openEdit(article)} className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-amber-300" title="Edit"><Pencil className="h-4 w-4" /></button><button onClick={() => void handleDelete(article)} className="rounded-lg p-2 text-slate-400 hover:bg-rose-500/10 hover:text-rose-300" title="Hapus"><Trash2 className="h-4 w-4" /></button></div></div>)}</div>
+        <div className="max-h-[34rem] space-y-2 overflow-y-auto pr-1">{visibleArticles.map((article) => <div key={article.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.03] p-2.5 transition hover:border-amber-400/20 hover:bg-white/[0.05]"><div className="h-14 w-14 overflow-hidden rounded-xl bg-white/5">{article.cover_image_url ? <img src={getOptimizedImageUrl(article.cover_image_url, 160, 60)} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = article.cover_image_url || ''; }} alt={article.title} width="160" height="96" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <FileImage className="mx-auto mt-4 h-5 w-5 text-slate-600" />}</div><div className="min-w-0"><p className="truncate text-sm font-bold leading-5 text-white" title={article.title}>{article.title}</p><p className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-[11px] text-slate-500"><span className="truncate">{article.category}</span><span>·</span><StatusBadge status={article.status} /><span>·</span><Eye className="h-3 w-3 shrink-0" /><span>{article.views_count.toLocaleString('id-ID')}</span></p></div><div className="flex justify-end gap-0.5"><button onClick={() => openEdit(article)} className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-amber-300" title="Edit"><Pencil className="h-4 w-4" /></button><button onClick={() => void handleDelete(article)} className="rounded-lg p-2 text-slate-400 hover:bg-rose-500/10 hover:text-rose-300" title="Hapus"><Trash2 className="h-4 w-4" /></button></div></div>)}</div>
         {!loading && visibleArticles.length === 0 && <p className="py-10 text-center text-sm text-slate-500">Belum ada artikel.</p>}
       </section>
       <section className="ios-glass rounded-3xl border border-amber-400/15 p-5 sm:p-6">
@@ -279,13 +300,20 @@ export function AdminPage() {
           <RichTextEditor value={form.content} onChange={(value) => updateForm('content', value)} />
           <div className="grid gap-4 sm:grid-cols-2"><Select label="Status" value={form.status} options={statuses} onChange={(value) => updateForm('status', value as ArticleStatus)} /><Input label="Tags (pisahkan koma)" value={form.tags.join(', ')} onChange={(value) => updateForm('tags', value.split(',').map((tag) => tag.trim()).filter(Boolean))} /></div>
           {form.status === 'scheduled' && <Input label="Jadwal tayang" type="datetime-local" value={form.scheduled_at ? form.scheduled_at.slice(0, 16) : ''} onChange={(value) => updateForm('scheduled_at', value ? new Date(value).toISOString() : null)} required />}
-          <div><label className="mb-1.5 block text-xs font-semibold text-slate-300">Cover image</label><div className="flex items-center gap-3"><label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-amber-400/20 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-400/10"><FilePlus2 className="h-4 w-4" /> Upload foto<input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleCover(file); }} /></label>{form.cover_image_url && <img src={form.cover_image_url} alt="Preview cover" className="h-10 w-16 rounded-lg object-cover" />}</div></div>
+          <div><label className="mb-1.5 block text-xs font-semibold text-slate-300">Cover image</label><div className="flex flex-wrap items-center gap-3"><label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-amber-400/20 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-400/10"><FilePlus2 className="h-4 w-4" /> Upload foto<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleCover(file); }} /></label>{form.cover_image_url && <img src={getOptimizedImageUrl(form.cover_image_url, 160, 60)} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = form.cover_image_url || ''; }} alt="Preview cover" width="160" height="96" loading="lazy" decoding="async" className="h-10 w-16 rounded-lg object-cover" />}</div><p className="mt-1.5 text-[11px] text-slate-500">JPG, PNG, WebP, atau AVIF. Maksimal 5 MB; gambar akan dikompresi ke WebP.</p></div>
           <div className="grid gap-4 sm:grid-cols-2"><Input label="SEO title" value={form.seo_title ?? ''} onChange={(value) => updateForm('seo_title', value || null)} /><Input label="SEO description" value={form.seo_description ?? ''} onChange={(value) => updateForm('seo_description', value || null)} /></div>
-          <div className="flex gap-2"><button type="button" onClick={() => setShowPreview(true)} className="flex-1 rounded-xl border border-amber-400/20 px-4 py-3 text-sm font-bold text-amber-300 hover:bg-amber-400/10">Preview</button><button disabled={loading} className="flex-1 rounded-xl bg-amber-400 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-50">{loading ? 'Menyimpan...' : editing ? 'Simpan perubahan' : 'Simpan artikel'}</button></div>
+          <div className="rounded-2xl border border-amber-400/15 bg-amber-400/[0.04] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div><p className="text-xs font-bold uppercase tracking-widest text-amber-300">SEO readiness</p><p className="mt-1 text-xs text-slate-500">{seoAudit.passed}/{seoAudit.total} indikator terpenuhi{form.status === 'published' ? ' · wajib lengkap untuk publish' : ''}</p></div>
+              <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${seoAudit.passed === seoAudit.total ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-400/15 text-amber-300'}`}>{seoAudit.passed === seoAudit.total ? 'Siap SEO' : 'Perlu diperbaiki'}</span>
+            </div>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">{seoAudit.checks.map((check) => <li key={check.label} className={`flex items-center gap-2 text-xs ${check.passed ? 'text-emerald-300' : 'text-slate-400'}`}>{check.passed ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> : <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-300" />}{check.label}</li>)}</ul>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row"><button type="button" onClick={() => setShowPreview(true)} className="flex-1 rounded-xl border border-amber-400/20 px-4 py-3 text-sm font-bold text-amber-300 hover:bg-amber-400/10">Preview</button><button disabled={loading} className="flex-1 rounded-xl bg-amber-400 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-50">{loading ? 'Menyimpan...' : editing ? 'Simpan perubahan' : 'Simpan artikel'}</button></div>
         </form>
       </section>
     </div>
-    {showPreview && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"><div className="ios-glass max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-amber-400/25 p-6 sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Preview artikel</p><h2 className="mt-2 text-3xl font-bold text-white">{form.title || 'Tanpa headline'}</h2></div><button onClick={() => setShowPreview(false)} className="text-slate-400 hover:text-white" aria-label="Tutup preview"><X className="h-5 w-5" /></button></div>{form.cover_image_url && <img src={form.cover_image_url} alt="" className="mt-6 h-56 w-full rounded-2xl object-cover" />}<p className="mt-6 text-lg text-slate-300">{form.excerpt || 'Belum ada ringkasan.'}</p><div className="rich-article-content mt-6 text-sm leading-7 text-slate-400" dangerouslySetInnerHTML={{ __html: sanitizeRichText(form.content || '<p>Belum ada isi artikel.</p>') }} /></div></div>}
+    {showPreview && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"><div className="ios-glass max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-amber-400/25 p-5 sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Preview artikel</p><h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">{form.title || 'Tanpa headline'}</h2></div><button onClick={() => setShowPreview(false)} className="text-slate-400 hover:text-white" aria-label="Tutup preview"><X className="h-5 w-5" /></button></div>{form.cover_image_url && <img src={getOptimizedImageUrl(form.cover_image_url, 800, 70)} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = form.cover_image_url || ''; }} alt={form.title || 'Preview cover'} width="800" height="450" loading="lazy" decoding="async" className="mt-6 h-56 w-full rounded-2xl object-cover" />}<p className="mt-6 text-lg text-slate-300">{form.excerpt || 'Belum ada ringkasan.'}</p><div className="rich-article-content mt-6 text-sm leading-7 text-slate-400" dangerouslySetInnerHTML={{ __html: sanitizeRichText(form.content || '<p>Belum ada isi artikel.</p>') }} /></div></div>}
   </AdminShell>;
 }
 
@@ -315,7 +343,7 @@ function ToolbarButton({ label, onClick, children }: { label: string; onClick: (
 }
 
 function AdminShell({ children }: { children: ReactNode }) {
-  return <div className="min-h-screen bg-[#08090c] px-4 py-8 text-slate-100 sm:px-8"><header className="mx-auto mb-10 flex max-w-[1600px] items-center gap-3 border-b border-amber-400/10 pb-5"><LayoutDashboard className="h-5 w-5 text-amber-300" /><a href="/" className="font-bold text-white">SeriusCryptoID <span className="font-normal text-slate-500">/ Admin</span></a></header><main className="mx-auto max-w-[1600px]">{children}</main></div>;
+  return <div className="min-h-screen bg-[#08090c] px-3 py-5 text-slate-100 sm:px-6 sm:py-8 lg:px-8"><header className="mx-auto mb-8 flex max-w-[1600px] flex-wrap items-center gap-3 border-b border-amber-400/10 pb-5 sm:mb-10"><LayoutDashboard className="h-5 w-5 shrink-0 text-amber-300" /><a href="/" className="font-bold text-white">SeriusCryptoID <span className="font-normal text-slate-500">/ Admin</span></a><span className="ml-auto text-[11px] text-slate-500">Editorial workspace</span></header><main className="mx-auto max-w-[1600px]">{children}</main></div>;
 }
 
 function Notice({ title, children, danger = false }: { title: string; children: ReactNode; danger?: boolean }) {

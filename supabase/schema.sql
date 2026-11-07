@@ -140,6 +140,11 @@ insert into storage.buckets (id, name, public)
 values ('article-covers', 'article-covers', true)
 on conflict (id) do nothing;
 
+update storage.buckets
+set file_size_limit = 5242880,
+    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/avif']::text[]
+where id = 'article-covers';
+
 create policy "Public can view article covers"
   on storage.objects for select
   using (bucket_id = 'article-covers');

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ArrowUpRight,
   Sparkles,
   X,
   ChevronDown,
@@ -106,7 +107,7 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
                 <a
                   href="/news"
                   onClick={(event) => event.stopPropagation()}
-                  className="rounded-full border border-white/10 px-2 py-1 text-[10px] font-semibold text-slate-300 transition-colors hover:border-amber-400/40 hover:bg-amber-500/10 hover:text-amber-200"
+                  className="news-highlight relative rounded-full border border-white/10 px-2 py-1 text-[10px] font-semibold text-slate-300 transition-colors hover:border-amber-400/40 hover:bg-amber-500/10 hover:text-amber-200"
                 >
                   News
                 </a>
@@ -150,6 +151,18 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
                   <X className="w-4 h-4" />
                 </button>
               </div>
+
+              <a
+                href="/news"
+                onClick={(event) => event.stopPropagation()}
+                className="news-highlight relative flex items-center justify-between rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-white transition hover:border-amber-400/40 hover:bg-amber-400/10"
+              >
+                <span>
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">Newsroom terbaru</span>
+                  <span className="mt-0.5 block text-sm font-bold">Baca insight crypto hari ini</span>
+                </span>
+                <ArrowUpRight className="h-5 w-5 text-amber-300" />
+              </a>
 
               <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>

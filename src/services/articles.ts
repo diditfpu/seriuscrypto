@@ -23,7 +23,30 @@ export type Article = {
   updated_at: string;
 };
 
+export type ArticleSummary = Omit<Article, 'content'>;
 export type ArticleInput = Omit<Article, 'id' | 'author_id' | 'created_at' | 'updated_at' | 'views_count'>;
+
+const articleListFields = 'id, title, slug, short_slug, excerpt, cover_image_url, category, tags, status, seo_title, seo_description, published_at, scheduled_at, views_count, author_id, created_at, updated_at';
+const articleDetailFields = `${articleListFields}, content`;
+const maxCoverSize = 5 * 1024 * 1024;
+const allowedCoverTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+
+async function optimizeCover(file: File) {
+  const image = await createImageBitmap(file).catch(() => null);
+  if (!image) throw new Error('File cover tidak dapat dibaca sebagai gambar.');
+  const maxDimension = 2400;
+  const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+  const width = Math.max(1, Math.round(image.width * scale));
+  const height = Math.max(1, Math.round(image.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  canvas.getContext('2d')?.drawImage(image, 0, 0, width, height);
+  image.close();
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.82));
+  if (!blob) throw new Error('Cover gagal dikompresi.');
+  return new File([blob], `${crypto.randomUUID()}.webp`, { type: 'image/webp' });
+}
 
 function requireSupabase() {
   if (!supabase) {
@@ -32,21 +55,21 @@ function requireSupabase() {
   return supabase;
 }
 
-export async function getPublishedArticles() {
+export async function getPublishedArticles(): Promise<ArticleSummary[]> {
   const { data, error } = await requireSupabase()
     .from('articles')
-    .select('*')
+    .select(articleListFields)
     .eq('status', 'published')
     .order('published_at', { ascending: false });
 
   if (error) throw new Error(`Gagal memuat berita: ${error.message}`);
-  return data as Article[];
+  return data as ArticleSummary[];
 }
 
 export async function getPublishedArticleBySlug(slug: string) {
   const { data, error } = await requireSupabase()
     .from('articles')
-    .select('*')
+    .select(articleDetailFields)
     .eq('slug', slug)
     .eq('status', 'published')
     .maybeSingle();
@@ -58,7 +81,7 @@ export async function getPublishedArticleBySlug(slug: string) {
 export async function getPublishedArticleByShortSlug(shortSlug: string) {
   const { data, error } = await requireSupabase()
     .from('articles')
-    .select('*')
+    .select(articleDetailFields)
     .eq('short_slug', shortSlug)
     .eq('status', 'published')
     .maybeSingle();
@@ -110,9 +133,24 @@ export async function deleteArticle(id: string) {
 
 export async function uploadArticleCover(file: File) {
   const client = requireSupabase();
-  const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg';
-  const path = `${crypto.randomUUID()}.${extension}`;
-  const { error } = await client.storage.from('article-covers').upload(path, file, {
+  if (!allowedCoverTypes.has(file.type)) {
+    throw new Error('Format cover tidak didukung. Gunakan JPG, PNG, WebP, atau AVIF.');
+  }
+  if (file.size > maxCoverSize) {
+    throw new Error('Ukuran cover maksimal 5 MB.');
+  }
+
+  const image = await createImageBitmap(file).catch(() => null);
+  if (!image) throw new Error('File cover tidak dapat dibaca sebagai gambar.');
+  const isValidDimension = image.width > 0 && image.height > 0 && image.width <= 10000 && image.height <= 10000;
+  image.close();
+  if (!isValidDimension) {
+    throw new Error('Dimensi cover tidak valid atau melebihi 10.000 piksel.');
+  }
+
+  const optimizedFile = await optimizeCover(file);
+  const path = `${crypto.randomUUID()}.webp`;
+  const { error } = await client.storage.from('article-covers').upload(path, optimizedFile, {
     cacheControl: '3600',
     upsert: false,
   });

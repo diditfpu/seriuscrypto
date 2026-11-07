@@ -1,14 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowUpRight, CalendarDays, Clock3, Copy, Eye, Globe2, Music2, Share2, Tag } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CalendarDays, Clock3, Copy, Eye, Music2, Share2, Tag } from 'lucide-react';
 import { AnimatedBackground } from './AnimatedBackground';
 import { DynamicIsland } from './DynamicIsland';
 import { Footer } from './Footer';
 import { IOSDock } from './IOSDock';
 import { getCryptoPrices, type CryptoPriceData } from '../services/coingecko';
-import { getPublishedArticleByShortSlug, getPublishedArticleBySlug, getPublishedArticles, incrementArticleView, type Article } from '../services/articles';
+import { getPublishedArticleByShortSlug, getPublishedArticleBySlug, getPublishedArticles, incrementArticleView, type Article, type ArticleSummary } from '../services/articles';
 import { getActivePopup, type PopupSettings } from '../services/popup';
 import logoImg from '../assets/logo.jpg';
 import { sanitizeRichText } from '../lib/richText';
+import { getOptimizedImageUrl } from '../lib/media';
 
 const SITE_URL = 'https://seriuscrypto.id';
 
@@ -45,7 +46,7 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
   const [prices, setPrices] = useState<Record<string, CryptoPriceData>>({});
   const [isLive, setIsLive] = useState(true);
   const [error, setError] = useState('');
-  const [relatedArticles, setRelatedArticles] = useState<Article[]>([]);
+  const [relatedArticles, setRelatedArticles] = useState<ArticleSummary[]>([]);
   const [copied, setCopied] = useState(false);
   const [activePopup, setActivePopup] = useState<PopupSettings | null>(null);
 
@@ -160,7 +161,7 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
               <span>•</span><span className="inline-flex items-center gap-1.5"><Eye className="h-3.5 w-3.5" /> {article.views_count.toLocaleString('id-ID')} pembaca</span>
                 </div>
                 <div className="mt-8 overflow-hidden rounded-3xl border border-amber-400/15 bg-white/[0.03] shadow-2xl shadow-black/30">
-                  <img src={article.cover_image_url || logoImg} alt={article.title} className="max-h-[34rem] min-h-48 w-full object-cover sm:min-h-0" />
+                  <img src={article.cover_image_url ? getOptimizedImageUrl(article.cover_image_url, 1200, 80) : logoImg} alt={article.title} width="1200" height="675" fetchPriority="high" decoding="async" className="max-h-[34rem] min-h-48 w-full object-cover sm:min-h-0" />
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 py-3 text-xs text-slate-500">
                     <span className="break-words">Foto: SeriusCryptoID newsroom</span>
                     <button type="button" onClick={() => void shareArticle()} className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200"><Share2 className="h-3.5 w-3.5" /> {copied ? 'Link disalin' : 'Bagikan'}</button>
@@ -176,7 +177,7 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
               </div>
               <aside className="space-y-5">
                 {activePopup && <div className="overflow-hidden rounded-3xl border border-amber-400/25 bg-amber-400/[0.07]">
-                  {activePopup.image_url && <img src={activePopup.image_url} alt={activePopup.headline} className="h-36 w-full object-cover" />}
+                  {activePopup.image_url && <img src={getOptimizedImageUrl(activePopup.image_url, 640, 65)} alt={activePopup.headline} width="640" height="360" loading="lazy" decoding="async" className="h-36 w-full object-cover" />}
                   <div className="p-5">
                     <p className="text-xs font-bold uppercase tracking-widest text-amber-300">Info terkini</p>
                     <h2 className="mt-3 text-lg font-bold leading-snug text-white">{activePopup.headline}</h2>
@@ -196,13 +197,13 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
                   <div className="flex items-center gap-2"><Share2 className="h-4 w-4 text-amber-300" /><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Ikuti kami</p></div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-500">Update crypto, market, dan geopolitik dari akun resmi SeriusCryptoID.</p>
                   <div className="mt-4 grid grid-cols-2 gap-2">
-                    <SocialLink label="Instagram" href="https://www.instagram.com/seriuscryptoid/" icon={<Share2 className="h-3.5 w-3.5" />} />
+                    <SocialLink label="Instagram" href="https://www.instagram.com/seriuscryptoid/" icon={<InstagramIcon />} />
                     <SocialLink label="TikTok" href="https://www.tiktok.com/@seriuscryptoid" icon={<Music2 className="h-3.5 w-3.5" />} />
-                    <SocialLink label="Threads" href="https://www.threads.com/@seriuscryptoid" icon={<Share2 className="h-3.5 w-3.5" />} />
-                    <SocialLink label="Facebook" href="https://www.facebook.com/seriuscryptoid/" icon={<Globe2 className="h-3.5 w-3.5" />} />
+                    <SocialLink label="Threads" href="https://www.threads.com/@seriuscryptoid" icon={<ThreadsIcon />} />
+                    <SocialLink label="Facebook" href="https://www.facebook.com/seriuscryptoid/" icon={<FacebookIcon />} />
                   </div>
                 </div>
-                {relatedArticles.length > 0 && <div className="rounded-3xl border border-amber-400/10 bg-white/[0.025] p-5"><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Baca juga</p><div className="mt-4 space-y-4">{relatedArticles.map((related) => <a key={related.id} href={`/news/${encodeURIComponent(related.slug)}`} className="group flex gap-3"><div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-white/10">{related.cover_image_url && <img src={related.cover_image_url} alt={related.title} className="h-full w-full object-cover" />}</div><span className="text-sm font-semibold leading-snug text-slate-300 group-hover:text-amber-300">{related.title}<ArrowUpRight className="ml-1 inline h-3.5 w-3.5" /></span></a>)}</div></div>}
+                {relatedArticles.length > 0 && <div className="rounded-3xl border border-amber-400/10 bg-white/[0.025] p-5"><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Baca juga</p><div className="mt-4 space-y-4">                {relatedArticles.map((related) => <a key={related.id} href={`/news/${encodeURIComponent(related.slug)}`} className="group flex gap-3"><div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-white/10">{related.cover_image_url && <img src={getOptimizedImageUrl(related.cover_image_url, 160, 65)} alt={related.title} width="160" height="96" loading="lazy" decoding="async" className="h-full w-full object-cover" />}</div><span className="text-sm font-semibold leading-snug text-slate-300 group-hover:text-amber-300">{related.title}<ArrowUpRight className="ml-1 inline h-3.5 w-3.5" /></span></a>)}</div></div>}
               </aside>
             </div>
           </article>
@@ -217,4 +218,26 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
 
 function SocialLink({ label, href, icon }: { label: string; href: string; icon: ReactNode }) {
   return <a href={href} target="_blank" rel="noopener noreferrer" className="min-w-0 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[11px] font-semibold text-slate-300 transition hover:border-amber-400/40 hover:text-amber-200"><span className="shrink-0">{icon}</span><span className="truncate">{label}</span></a>;
+}
+
+function ThreadsIcon() {
+  return <span aria-hidden="true" className="flex h-3.5 w-3.5 items-center justify-center rounded-full border border-current text-[9px] font-bold leading-none">@</span>;
+}
+
+function InstagramIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5">
+      <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="2" />
+      <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+function FacebookIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5">
+      <path d="M13.5 21v-8h2.75l.5-3h-3.25V8.1c0-.87.29-1.6 1.65-1.6h1.75V3.82A23 23 0 0 0 14.35 3C11.86 3 10 4.52 10 7.3V10H7v3h3v8h3.5Z" />
+    </svg>
+  );
 }
