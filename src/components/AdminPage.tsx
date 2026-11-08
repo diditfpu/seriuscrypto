@@ -30,6 +30,7 @@ import {
 } from '../services/articles';
 import { getAdminPopup, savePopup, type PopupSettings } from '../services/popup';
 import { getOptimizedImageUrl } from '../lib/media';
+import { requestIndexing } from '../services/indexing';
 
 const emptyArticle: ArticleInput = {
   title: '',
@@ -150,8 +151,24 @@ export function AdminPage() {
     setLoading(true);
     setError('');
     try {
-      await saveArticle({ ...form, slug: form.slug || slugify(form.title) }, editing?.id);
-      setMessage(editing ? 'Artikel berhasil diperbarui.' : 'Artikel berhasil dibuat.');
+      const savedArticle = await saveArticle({ ...form, slug: form.slug || slugify(form.title) }, editing?.id);
+      let indexingMessage = '';
+      if (savedArticle.status === 'published') {
+        try {
+          await requestIndexing(savedArticle.slug);
+          indexingMessage = ' Permintaan indexing Google terkirim.';
+        } catch (indexingError) {
+          indexingMessage = ` Artikel tersimpan, tetapi indexing Google gagal: ${indexingError instanceof Error ? indexingError.message : 'kesalahan tidak diketahui.'}`;
+        }
+      } else if (editing?.status === 'published') {
+        try {
+          await requestIndexing(savedArticle.slug, 'URL_DELETED');
+          indexingMessage = ' Permintaan penghapusan dari indeks Google terkirim.';
+        } catch (indexingError) {
+          indexingMessage = ` Artikel tersimpan, tetapi pembaruan indeks Google gagal: ${indexingError instanceof Error ? indexingError.message : 'kesalahan tidak diketahui.'}`;
+        }
+      }
+      setMessage(`${editing ? 'Artikel berhasil diperbarui.' : 'Artikel berhasil dibuat.'}${indexingMessage}`);
       setEditing(null);
       setForm(emptyArticle);
       await loadArticles();
