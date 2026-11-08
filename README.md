@@ -30,15 +30,6 @@ Setiap artikel memiliki `views_count`. Angka bertambah saat pengunjung membuka d
 
 Harga crypto dipanggil melalui `/api/market`, bukan langsung dari browser. Tambahkan `COINGECKO_API_KEY` di Vercel sebagai **Secret** tanpa prefix `VITE_`, untuk Production, Preview, dan Development. Setelah menyimpan variable, lakukan redeploy.
 
-### Google Indexing API
-
-Saat artikel dipublikasikan atau diperbarui dari dashboard admin, aplikasi mengirim permintaan indexing ke Google melalui `/api/indexing`. Tambahkan environment variables server-side berikut di Vercel:
-
-- `GOOGLE_SERVICE_ACCOUNT_EMAIL`: nilai `client_email` dari kredensial service account.
-- `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`: nilai `private_key` dari kredensial service account. Jika ditempel sebagai satu baris, pertahankan escape `\n`.
-
-Aktifkan Google Indexing API pada project Google Cloud, berikan akses service account ke properti Search Console, dan jangan menyimpan file `credentials.json` atau private key ke repository. Endpoint ini hanya dapat dipanggil oleh sesi admin yang sudah login.
-
 ### SEO artikel
 
 Artikel memiliki URL permanen `/news/{slug}`, metadata SEO dari field `seo_title` dan `seo_description`, Open Graph, schema `NewsArticle`, serta sitemap dinamis di `/sitemap.xml`. Untuk sitemap Vercel, tambahkan `SUPABASE_URL` dan `SUPABASE_ANON_KEY` sebagai environment variables server-side (tanpa prefix `VITE_`).
