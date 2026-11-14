@@ -15,6 +15,9 @@ export function ArticleImage({ url, width, quality = 75, ...props }: ArticleImag
 
   return (
     <img
+      loading="lazy"
+      decoding="async"
+      fetchPriority="low"
       {...props}
       src={source}
       onError={() => {

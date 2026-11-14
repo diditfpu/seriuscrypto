@@ -17,6 +17,34 @@ function escapeJson(value: unknown) {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
+function acceptsMarkdown(request: VercelRequest) {
+  const accept = request.headers.accept || '';
+  return accept.split(',').some((value) => value.trim().split(';')[0] === 'text/markdown');
+}
+
+function markdownText(value: string) {
+  return value
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|h[1-6]|li)>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/\r?\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function setMarkdownResponse(response: VercelResponse, content: string) {
+  const body = `${content.trim()}\n`;
+  response.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+  response.setHeader('x-markdown-tokens', String(Math.ceil(body.split(/\s+/).length * 1.3)));
+  response.setHeader('Vary', 'Accept');
+  response.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+  response.status(200).send(body);
+}
+
 export default async function handler(request: VercelRequest, response: VercelResponse) {
   const slug = typeof request.query.slug === 'string' ? request.query.slug : '';
   const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
@@ -29,7 +57,9 @@ export default async function handler(request: VercelRequest, response: VercelRe
 
   const { data: article, error } = await createClient(supabaseUrl, supabaseAnonKey)
     .from('articles')
-    .select('title, slug, excerpt, cover_image_url, seo_title, seo_description, published_at, updated_at')
+    .select(acceptsMarkdown(request)
+      ? 'title, slug, excerpt, content, category, tags, cover_image_url, seo_title, seo_description, published_at, updated_at'
+      : 'title, slug, excerpt, cover_image_url, seo_title, seo_description, published_at, updated_at')
     .eq('slug', slug)
     .eq('status', 'published')
     .maybeSingle();
@@ -43,6 +73,23 @@ export default async function handler(request: VercelRequest, response: VercelRe
   const description = article.seo_description || article.excerpt;
   const url = `${SITE_URL}/news/${encodeURIComponent(article.slug)}`;
   const image = article.cover_image_url || `${SITE_URL}/logo.jpg`;
+  if (acceptsMarkdown(request)) {
+    const tags = Array.isArray(article.tags) ? article.tags.map((tag: string) => `\`${tag}\``).join(', ') : '';
+    setMarkdownResponse(response, [
+      `# ${markdownText(article.title)}`,
+      '',
+      `- **Kategori:** ${markdownText(article.category || 'News')}`,
+      `- **Terbit:** ${article.published_at || 'Belum tersedia'}`,
+      `- **URL:** ${url}`,
+      `- **Cover:** ${image}`,
+      tags ? `- **Tag:** ${tags}` : '',
+      '',
+      markdownText(article.excerpt || ''),
+      '',
+      markdownText(article.content || ''),
+    ].filter(Boolean).join('\n'));
+    return;
+  }
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',

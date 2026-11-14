@@ -1,15 +1,15 @@
 import { lazy, Suspense, useState, useEffect, useCallback } from 'react';
 import { DynamicIsland } from './components/DynamicIsland';
 import { HeroBranding } from './components/HeroBranding';
-import { BtcWidget } from './components/BtcWidget';
-import { SocialHub } from './components/SocialHub';
 import { LatestNews } from './components/LatestNews';
-import { Footer } from './components/Footer';
-import { IOSDock } from './components/IOSDock';
-import { AnimatedBackground } from './components/AnimatedBackground';
+const AnimatedBackground = lazy(() => import('./components/AnimatedBackground').then(m => ({ default: m.AnimatedBackground })));
+const AnnouncementPopup = lazy(() => import('./components/AnnouncementPopup').then(m => ({ default: m.AnnouncementPopup })));
+const SocialHub = lazy(() => import('./components/SocialHub').then(m => ({ default: m.SocialHub })));
+const IOSDock = lazy(() => import('./components/IOSDock').then(m => ({ default: m.IOSDock })));
+const BtcWidget = lazy(() => import('./components/BtcWidget').then(m => ({ default: m.BtcWidget })));
+const Footer = lazy(() => import('./components/Footer').then(m => ({ default: m.Footer })));
 const SeoPage = lazy(() => import('./components/SeoPage').then((module) => ({ default: module.SeoPage })));
 const AdminPage = lazy(() => import('./components/AdminPage').then((module) => ({ default: module.AdminPage })));
-import { AnnouncementPopup } from './components/AnnouncementPopup';
 const ArticlePage = lazy(() => import('./components/ArticlePage').then((module) => ({ default: module.ArticlePage })));
 import {
   getCryptoPrices,
@@ -86,7 +86,9 @@ function HomeApp() {
   return (
     <div className="relative isolate min-h-screen bg-[#08090c] text-slate-100 selection:bg-amber-500/30 selection:text-amber-200">
       {/* Dynamic Animated Background with Floating Crypto & Macro Icons */}
-      <AnimatedBackground />
+      <Suspense fallback={null}>
+        <AnimatedBackground />
+      </Suspense>
 
       {/* Dynamic Island Header */}
       <DynamicIsland
@@ -117,28 +119,38 @@ function HomeApp() {
             </p>
           </div>
 
-          <BtcWidget
-            prices={prices}
-            chartPoints={chartPoints}
-            isLoading={isLoading}
-            onRefresh={fetchData}
-            lastUpdated={lastUpdated}
-          />
+          <Suspense fallback={<div className="h-64 rounded-2xl animate-pulse bg-white/5" />}>
+            <BtcWidget
+              prices={prices}
+              chartPoints={chartPoints}
+              isLoading={isLoading}
+              onRefresh={fetchData}
+              lastUpdated={lastUpdated}
+            />
+          </Suspense>
         </section>
 
         {/* Social Media Ecosystem Section */}
-        <SocialHub />
+        <Suspense fallback={<div className="h-64 rounded-2xl animate-pulse bg-white/5" />}>
+          <SocialHub />
+        </Suspense>
 
       </main>
 
       {/* Footer */}
       <div className="relative z-10">
-        <Footer />
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
       </div>
 
       {/* Floating iOS Glass Dock */}
-      <IOSDock />
-      <AnnouncementPopup />
+      <Suspense fallback={null}>
+        <IOSDock />
+      </Suspense>
+      <Suspense fallback={null}>
+        <AnnouncementPopup />
+      </Suspense>
     </div>
   );
 }

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { sanitizeRichText } from '../lib/richText';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { setSEO, resetSEO } from '../lib/seo';
 import {
   deleteArticle,
   getAdminArticles,
@@ -87,6 +88,15 @@ export function AdminPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    setSEO({
+      title: 'Admin Newsroom — SeriusCryptoID',
+      description: 'Panel editorial dan manajemen berita SeriusCryptoID.',
+      robots: 'noindex, nofollow',
+    });
+    return () => resetSEO();
+  }, []);
 
   useEffect(() => {
     if (!supabase) return;

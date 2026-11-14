@@ -9,35 +9,49 @@ import { getPublishedArticleByShortSlug, getPublishedArticleBySlug, getPublished
 import { getActivePopup, type PopupSettings } from '../services/popup';
 import { sanitizeRichText } from '../lib/richText';
 import { ArticleImage } from './ArticleImage';
+import { setSEO, resetSEO } from '../lib/seo';
 
 const SITE_URL = 'https://seriuscrypto.id';
 
-function setMeta(selector: string, attribute: string, value: string) {
-  document.querySelector(selector)?.setAttribute(attribute, value);
-}
-
-function updateArticleMetadata(article: Article) {
-  const title = article.seo_title || `${article.title} | SeriusCryptoID`;
-  const description = article.seo_description || article.excerpt;
+function buildArticleSEO(article: Article) {
+  const title = article.seo_title || `${article.title} — SeriusCryptoID`;
+  const description = article.seo_description || article.excerpt ||
+    article.content?.replace(/<[^>]+>/g, '').slice(0, 160) || '';
+  const image = article.cover_image_url || `${SITE_URL}/logo.jpg`;
   const url = `${SITE_URL}/news/${article.slug}`;
-  document.title = title;
-  setMeta('meta[name="description"]', 'content', description);
-  setMeta('meta[property="og:type"]', 'content', 'article');
-  setMeta('meta[property="og:title"]', 'content', title);
-  setMeta('meta[property="og:description"]', 'content', description);
-  setMeta('meta[property="og:url"]', 'content', url);
-  setMeta('meta[property="og:image"]', 'content', article.cover_image_url || `${SITE_URL}/logo.jpg`);
-  setMeta('meta[name="twitter:title"]', 'content', title);
-  setMeta('meta[name="twitter:description"]', 'content', description);
-  setMeta('meta[name="twitter:image"]', 'content', article.cover_image_url || `${SITE_URL}/logo.jpg`);
-
-  let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-  if (!canonical) {
-    canonical = document.createElement('link');
-    canonical.rel = 'canonical';
-    document.head.appendChild(canonical);
-  }
-  canonical.href = url;
+  setSEO({
+    title,
+    description,
+    ogImage: image,
+    ogUrl: url,
+    canonical: url,
+    ldJson: {
+      '@context': 'https://schema.org',
+      '@type': 'NewsArticle',
+      headline: article.title,
+      description,
+      image,
+      datePublished: article.published_at,
+      dateModified: article.updated_at || article.published_at,
+      author: {
+        '@type': 'Organization',
+        name: 'SeriusCryptoID',
+        url: SITE_URL,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'SeriusCryptoID',
+        logo: {
+          '@type': 'ImageObject',
+          url: `${SITE_URL}/logo.jpg`,
+        },
+      },
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': url,
+      },
+    },
+  });
 }
 
 export function ArticlePage({ slug, isShortLink = false }: { slug: string; isShortLink?: boolean }) {
@@ -59,7 +73,7 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
           return;
         }
         setArticle(result);
-        updateArticleMetadata(result);
+        buildArticleSEO(result);
         void getPublishedArticles()
           .then((publishedArticles) => {
             if (isMounted) {
@@ -79,6 +93,7 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
 
     return () => {
       isMounted = false;
+      resetSEO();
     };
   }, [isShortLink, slug]);
 
@@ -120,19 +135,6 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
   };
-
-  const structuredData = article ? {
-    '@context': 'https://schema.org',
-    '@type': 'NewsArticle',
-    headline: article.title,
-    description: article.seo_description || article.excerpt,
-    image: article.cover_image_url ? [article.cover_image_url] : [`${SITE_URL}/logo.jpg`],
-    datePublished: article.published_at,
-    dateModified: article.updated_at,
-    author: { '@type': 'Organization', name: 'SeriusCryptoID', url: SITE_URL },
-    publisher: { '@type': 'Organization', name: 'SeriusCryptoID', logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.jpg` } },
-    mainEntityOfPage: `${SITE_URL}/news/${article.slug}`,
-  } : null;
 
   return (
     <div className="relative isolate min-h-screen overflow-x-hidden bg-[#08090c] text-slate-100">
@@ -210,7 +212,6 @@ export function ArticlePage({ slug, isShortLink = false }: { slug: string; isSho
       </main>
       <div className="relative z-10"><Footer /></div>
       <IOSDock />
-      {structuredData && <script type="application/ld+json">{JSON.stringify(structuredData)}</script>}
     </div>
   );
 }

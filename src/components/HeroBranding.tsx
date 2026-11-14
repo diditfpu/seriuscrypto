@@ -10,7 +10,7 @@ export const HeroBranding: React.FC = () => {
       <div className="relative mb-6 group">
         <div className="absolute -inset-2 bg-gradient-to-r from-amber-500/40 via-yellow-400/30 to-amber-600/40 rounded-[32px] blur-xl opacity-75 group-hover:opacity-100 transition-opacity duration-500"></div>
         <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-[28px] ios-glass p-2.5 border border-amber-400/40 shadow-2xl flex items-center justify-center overflow-hidden transform group-hover:scale-105 transition-all duration-300">
-          <img src={logoImg} alt="Logo SeriusCryptoID" className="w-full h-full object-cover rounded-[20px] shadow-inner" />
+          <img src={logoImg} alt="Logo SeriusCryptoID" fetchPriority="high" className="w-full h-full object-cover rounded-[20px] shadow-inner" />
           <div className="absolute top-0 inset-x-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent rounded-t-[28px] pointer-events-none"></div>
         </div>
         <div className="absolute -bottom-2 -right-2 bg-amber-500 text-slate-950 p-1.5 rounded-full shadow-lg border-2 border-[#08090c]">

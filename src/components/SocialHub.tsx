@@ -8,20 +8,19 @@ import {
   Sparkles,
   ExternalLink,
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
-
 export const SocialHub: React.FC = () => {
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const emailAddress = 'hi@seriuscrypto.id';
 
-  const handleCopyEmail = (e: React.MouseEvent) => {
+  const handleCopyEmail = async (e: React.MouseEvent) => {
     e.preventDefault();
     navigator.clipboard.writeText(emailAddress);
     setCopiedEmail(true);
 
-    // Trigger celebratory confetti with gold theme
     try {
+      const confettiModule = await import('canvas-confetti');
+      const confetti = confettiModule.default;
       confetti({
         particleCount: 45,
         spread: 65,
@@ -32,9 +31,7 @@ export const SocialHub: React.FC = () => {
       // safe fallback
     }
 
-    setTimeout(() => {
-      setCopiedEmail(false);
-    }, 2500);
+    setTimeout(() => setCopiedEmail(false), 2500);
   };
 
   const socials = [

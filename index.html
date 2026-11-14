@@ -1,14 +1,8 @@
 <!doctype html>
 <html lang="id" class="dark scroll-smooth">
   <head>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WPRT3K97"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    </script>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SeriusCryptoID — Berita Crypto, Market &amp; Geopolitik</title>
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
@@ -17,6 +11,8 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preload" as="image" href="/logo.jpg" fetchpriority="high" />
     <link rel="canonical" href="https://seriuscrypto.id/" />
+    <link rel="alternate" hreflang="id" href="https://seriuscrypto.id/" />
+    <link rel="alternate" hreflang="x-default" href="https://seriuscrypto.id/" />
     <meta name="description" content="SeriusCryptoID menyajikan insight crypto, data market realtime, analisis geopolitik, dan edukasi aset digital Indonesia." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="author" content="SeriusCryptoID" />
@@ -58,14 +54,22 @@
             "publisher": {
               "@id": "https://seriuscrypto.id/#organization"
             },
-            "inLanguage": "id-ID"
+            "inLanguage": "id-ID",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://seriuscrypto.id/news?q={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
           }
         ]
       }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
   </head>
   <body class="bg-[#08090c] text-slate-100 antialiased selection:bg-amber-500/30 selection:text-amber-200 min-h-screen overflow-x-hidden font-sans">
     <div id="root">
@@ -122,5 +126,11 @@
       }
     </style>
     <script type="module" src="/src/main.tsx"></script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WPRT3K97"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
   </body>
 </html>
