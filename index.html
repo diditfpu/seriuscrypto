@@ -4,12 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SeriusCryptoID — Berita Crypto, Market &amp; Geopolitik</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="preload" as="image" href="/logo.jpg" fetchpriority="high" />
     <link rel="canonical" href="https://seriuscrypto.id/" />
     <link rel="alternate" hreflang="id" href="https://seriuscrypto.id/" />
     <link rel="alternate" hreflang="x-default" href="https://seriuscrypto.id/" />
@@ -21,7 +20,7 @@
     <meta property="og:site_name" content="SeriusCryptoID" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:url" content="https://seriuscrypto.id/" />
-    <meta property="og:title" content="SeriusCryptoID — Media Insight Crypto &amp; Geopolitik" />
+    <meta property="og:title" content="SeriusCryptoID — Berita Crypto, Market &amp; Geopolitik" />
     <meta property="og:description" content="Insight crypto, data market realtime, analisis geopolitik, dan edukasi aset digital Indonesia." />
     <meta property="og:image" content="https://seriuscrypto.id/logo.jpg" />
     <meta property="og:image:alt" content="Logo SeriusCryptoID" />
@@ -69,62 +68,43 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
+      />
+    </noscript>
   </head>
   <body class="bg-[#08090c] text-slate-100 antialiased selection:bg-amber-500/30 selection:text-amber-200 min-h-screen overflow-x-hidden font-sans">
     <div id="root">
-      <div class="initial-loading" role="status" aria-live="polite">
-        <div class="initial-loading__mark">
-          <img src="/logo.jpg" alt="" width="64" height="64" />
-        </div>
-        <p>SeriusCryptoID</p>
-        <span>Menyiapkan newsroom...</span>
+      <!-- Instant static editorial shell for fast FCP/LCP before JS hydrates -->
+      <div style="min-height:100vh;background:#08090c;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+        <header style="border-bottom:1px solid rgba(255,255,255,0.08);height:56px;display:flex;align-items:center;padding:0 16px;">
+          <div style="max-width:72rem;width:100%;margin:0 auto;display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-weight:800;font-size:16px;letter-spacing:-0.02em;color:#fff;">
+              Serius<span style="color:#fbbf24;">Crypto</span>ID
+            </span>
+          </div>
+        </header>
+        <main style="max-width:72rem;margin:0 auto;padding:24px 16px;">
+          <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#fbbf24;margin:0;">
+            Media Insight Crypto &amp; Geopolitik Indonesia
+          </p>
+          <h1 style="font-size:clamp(1.875rem,4vw,3rem);font-weight:800;line-height:1.12;letter-spacing:-0.025em;color:#fff;margin:10px 0 0;max-width:48rem;">
+            Berita Crypto, Analisis <span style="color:#fbbf24;">Market &amp; Geopolitik</span> Global
+          </h1>
+          <p style="font-size:15px;line-height:1.6;color:#94a3b8;margin:12px 0 0;max-width:44rem;">
+            Kami menyaring kebisingan pasar untuk menyajikan berita aset digital, likuiditas makro ekonomi, dan dinamika geopolitik yang berdampak pada portofolio Anda.
+          </p>
+        </main>
       </div>
     </div>
-    <style>
-      .initial-loading {
-        box-sizing: border-box;
-        min-height: 100vh;
-        display: grid;
-        place-content: center;
-        justify-items: center;
-        gap: 0.65rem;
-        padding: 1.5rem;
-        background: #08090c;
-        color: #fcd34d;
-        font: 700 1rem/1.2 system-ui, sans-serif;
-      }
-      .initial-loading p,
-      .initial-loading span {
-        margin: 0;
-      }
-      .initial-loading span {
-        color: #94a3b8;
-        font-size: 0.75rem;
-        font-weight: 400;
-      }
-      .initial-loading__mark {
-        width: 4rem;
-        height: 4rem;
-        padding: 0.25rem;
-        border: 1px solid rgba(252, 211, 77, 0.45);
-        border-radius: 1rem;
-        box-shadow: 0 0 2rem rgba(245, 158, 11, 0.2);
-        animation: initial-loading-pulse 1.5s ease-in-out infinite;
-      }
-      .initial-loading__mark img {
-        width: 100%;
-        height: 100%;
-        border-radius: 0.75rem;
-        object-fit: cover;
-      }
-      @keyframes initial-loading-pulse {
-        50% { transform: scale(1.05); opacity: 0.72; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .initial-loading__mark { animation: none; }
-      }
-    </style>
     <script type="module" src="/src/main.tsx"></script>
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WPRT3K97"></script>
     <script>

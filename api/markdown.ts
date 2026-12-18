@@ -14,7 +14,7 @@ function setMarkdownResponse(response: VercelResponse, content: string) {
 
 export default async function handler(request: VercelRequest, response: VercelResponse) {
   const path = typeof request.query.path === 'string' ? request.query.path : '/';
-  if (!['/', '/news', '/about'].includes(path)) {
+  if (!['/', '/news', '/about', '/contact'].includes(path)) {
     response.status(404).send('Markdown page not found.');
     return;
   }
@@ -27,8 +27,19 @@ SeriusCryptoID menyajikan insight crypto, data market, analisis geopolitik, dan 
 ## Navigasi
 
 - [Newsroom](${SITE_URL}/news)
-- [About SeriusCryptoID](${SITE_URL}/about)
+- [Tentang SeriusCryptoID](${SITE_URL}/about)
+- [Kontak Redaksi](${SITE_URL}/contact)
 - [Market realtime](${SITE_URL}/#market)
+`);
+    return;
+  }
+
+  if (path === '/contact') {
+    setMarkdownResponse(response, `# Kontak SeriusCryptoID
+
+Hubungi tim redaksi dan kolaborasi SeriusCryptoID melalui email resmi: hi@seriuscrypto.id.
+
+Kembali ke [SeriusCryptoID](${SITE_URL}/).
 `);
     return;
   }

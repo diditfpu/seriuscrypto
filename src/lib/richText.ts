@@ -1,4 +1,20 @@
 const allowedTags = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'H2', 'H3', 'UL', 'OL', 'LI', 'A']);
+const dropWithChildrenTags = new Set([
+  'SCRIPT',
+  'STYLE',
+  'IFRAME',
+  'OBJECT',
+  'EMBED',
+  'NOSCRIPT',
+  'TEMPLATE',
+  'SVG',
+  'MATH',
+]);
+
+export function isSafeHttpUrl(url: string | null | undefined): url is string {
+  if (!url) return false;
+  return /^https?:\/\//i.test(url.trim());
+}
 
 export function sanitizeRichText(value: string) {
   if (typeof DOMParser === 'undefined') return '';
@@ -18,6 +34,9 @@ export function sanitizeRichText(value: string) {
     if (node.nodeType !== Node.ELEMENT_NODE) return;
 
     const element = node as HTMLElement;
+    if (dropWithChildrenTags.has(element.tagName)) {
+      return;
+    }
     if (element.tagName === 'DIV') {
       const paragraph = document.createElement('p');
       element.childNodes.forEach((child) => visit(child, paragraph));
@@ -32,8 +51,8 @@ export function sanitizeRichText(value: string) {
     const safeElement = document.createElement(element.tagName.toLowerCase());
     if (element.tagName === 'A') {
       const href = element.getAttribute('href') || '';
-      if (/^https?:\/\//i.test(href)) {
-        safeElement.setAttribute('href', href);
+      if (isSafeHttpUrl(href)) {
+        safeElement.setAttribute('href', href.trim());
         safeElement.setAttribute('target', '_blank');
         safeElement.setAttribute('rel', 'noopener noreferrer');
       }
