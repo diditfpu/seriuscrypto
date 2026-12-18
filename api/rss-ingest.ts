@@ -124,10 +124,11 @@ function parseRssXml(xml: string, source: RssFeedSource): ParsedRssItem[] {
   for (const block of itemBlocks.slice(0, 12)) {
     const title = extractTag(block, 'title');
     const link = extractAtomLink(block);
+    const fullEncoded = extractTag(block, 'content:encoded');
     const summary =
+      (fullEncoded.length > 200 ? fullEncoded : '') ||
       extractTag(block, 'description') ||
       extractTag(block, 'summary') ||
-      extractTag(block, 'content:encoded') ||
       extractTag(block, 'content');
     const rawDate =
       extractTag(block, 'pubDate') ||
@@ -147,13 +148,43 @@ function parseRssXml(xml: string, source: RssFeedSource): ParsedRssItem[] {
       category: source.category,
       title,
       link,
-      summary: summary.slice(0, 800),
+      summary: summary.slice(0, 2500),
       publishedAt,
       imageUrl,
     });
   }
 
   return items;
+}
+
+async function fetchArticleContext(url: string, fallbackSummary: string): Promise<string> {
+  if (fallbackSummary.length >= 900) return fallbackSummary.slice(0, 3500);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      redirect: 'follow',
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; SeriusCryptoID-NewsroomBot/1.0; +https://seriuscrypto.id)',
+        Accept: 'text/html,application/xhtml+xml',
+      },
+    });
+    if (!res.ok) return fallbackSummary;
+    const html = await res.text();
+    const cleaned = html
+      .replace(/<(script|style|nav|header|footer|aside|noscript|svg)[\s\S]*?<\/\1>/gi, ' ');
+    const pMatches = cleaned.match(/<p\b[^>]*>[\s\S]*?<\/p>/gi) || [];
+    const paragraphs = pMatches
+      .map((p) => decodeEntities(p))
+      .filter((text) => text.length >= 55 && !/cookie|subscribe|sign up|all rights reserved|newsletter/i.test(text));
+    const extracted = paragraphs.slice(0, 14).join('\n\n').slice(0, 3500);
+    return extracted.length > fallbackSummary.length ? extracted : fallbackSummary;
+  } catch {
+    return fallbackSummary;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function slugify(value: string): string {
@@ -194,105 +225,167 @@ interface EditorialDraft {
   seo_description: string;
 }
 
-async function rewriteWithGemini(item: ParsedRssItem, apiKey: string): Promise<EditorialDraft | null> {
-  const prompt = `Anda adalah editor senior media berita crypto & geopolitik Indonesia (SeriusCryptoID).
-Tugas: Tulis ulang berita RSS berikut menjadi artikel draft Bahasa Indonesia yang tajam, akurat, objektif, dan bebas clickbait.
+async function rewriteWithGemini(
+  item: ParsedRssItem,
+  sourceContext: string,
+  apiKey: string,
+): Promise<{ draft: EditorialDraft | null; error?: string }> {
+  const prompt = `Anda adalah jurnalis & editor senior media berita crypto, makro ekonomi, dan geopolitik Indonesia (SeriusCryptoID).
+Tugas: Tulis ulang berita dari sumber berikut menjadi artikel berita Bahasa Indonesia yang komprehensif, tajam, mudah dibaca, dan bernilai editorial tinggi (target panjang 300-450 kata).
 
-ATURAN KETAT (ANTI-HALUSINASI):
-- HANYA gunakan fakta, angka, dan nama yang ada di sumber di bawah. DILARANG mengarang angka atau kutipan baru.
-- Output WAJIB JSON murni tanpa markdown fence, dengan field:
+ATURAN KETAT:
+- HANYA gunakan fakta, angka, dan nama yang ada di teks sumber. DILARANG mengarang angka, harga, atau kutipan yang tidak ada di sumber.
+- Boleh menjelaskan konteks makro/istilah umum secara singkat agar pembaca Indonesia paham dampaknya.
+- Output WAJIB JSON murni tanpa markdown code fence, dengan struktur:
   {
-    "title": "Judul berita Bahasa Indonesia maksimal 85 karakter",
-    "excerpt": "Ringkasan 1-2 kalimat maksimal 160 karakter",
-    "paragraphs": ["Paragraf 1...", "Paragraf 2...", "Paragraf 3..."],
+    "title": "Judul berita Bahasa Indonesia yang kuat (maks 85 karakter)",
+    "excerpt": "Ringkasan padat 2 kalimat (maks 170 karakter)",
+    "lead": "Paragraf pembuka (5W+1H) yang kuat dan informatif",
+    "sections": [
+      { "heading": "Subjudul Bagian 1", "paragraphs": ["Paragraf penjelasan detail...", "Paragraf lanjutan..."] },
+      { "heading": "Dampak ke Pasar & Konteks Global", "paragraphs": ["Paragraf analisis konteks..."] }
+    ],
+    "key_points": ["Poin penting 1", "Poin penting 2", "Poin penting 3"],
     "category": "Market" | "Blockchain" | "Regulasi" | "Geopolitik",
-    "tags": ["tag1", "tag2", "tag3"],
-    "seo_title": "Judul SEO maksimal 60 karakter",
-    "seo_description": "Deskripsi SEO maksimal 155 karakter"
+    "tags": ["tag1", "tag2", "tag3", "tag4"],
+    "seo_title": "Judul SEO (maks 60 karakter)",
+    "seo_description": "Meta deskripsi SEO (maks 155 karakter)"
   }
 
 SUMBER: ${item.sourceName}
 KATEGORI AWAL: ${item.category}
 JUDUL ASLI: ${item.title}
-RINGKASAN ASLI: ${item.summary || item.title}`;
+TEKS SUMBER:
+${sourceContext || item.title}`;
 
-  try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.2,
-            responseMimeType: 'application/json',
-          },
-        }),
-      },
-    );
+  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  let lastError = '';
 
-    if (!res.ok) return null;
-    const data = await res.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (typeof rawText !== 'string') return null;
+  for (const model of models) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.3,
+              responseMimeType: 'application/json',
+            },
+          }),
+        },
+      );
 
-    const parsed = JSON.parse(rawText) as {
-      title?: string;
-      excerpt?: string;
-      paragraphs?: string[];
-      category?: string;
-      tags?: string[];
-      seo_title?: string;
-      seo_description?: string;
-    };
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        lastError = `${model} HTTP ${res.status}: ${errText.slice(0, 140)}`;
+        continue;
+      }
 
-    const validCategories: FeedCategory[] = ['Market', 'Blockchain', 'Regulasi', 'Geopolitik'];
-    const category = validCategories.includes(parsed.category as FeedCategory)
-      ? (parsed.category as FeedCategory)
-      : item.category;
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (typeof rawText !== 'string') {
+        lastError = `${model} mengembalikan respons kosong`;
+        continue;
+      }
 
-    const paragraphs = Array.isArray(parsed.paragraphs) && parsed.paragraphs.length > 0
-      ? parsed.paragraphs
-      : [parsed.excerpt || item.summary || item.title];
+      const cleanedJson = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      const parsed = JSON.parse(cleanedJson) as {
+        title?: string;
+        excerpt?: string;
+        lead?: string;
+        sections?: { heading?: string; paragraphs?: string[] }[];
+        key_points?: string[];
+        category?: string;
+        tags?: string[];
+        seo_title?: string;
+        seo_description?: string;
+      };
 
-    const htmlBody = [
-      ...paragraphs.map((p) => `<p>${escapeHtml(String(p))}</p>`),
-      `<p><strong>Sumber asli:</strong> <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.sourceName)}</a></p>`,
-    ].join('\n');
+      const validCategories: FeedCategory[] = ['Market', 'Blockchain', 'Regulasi', 'Geopolitik'];
+      const category = validCategories.includes(parsed.category as FeedCategory)
+        ? (parsed.category as FeedCategory)
+        : item.category;
 
-    return {
-      title: (parsed.title || item.title).slice(0, 120),
-      excerpt: (parsed.excerpt || item.summary || item.title).slice(0, 220),
-      content: htmlBody,
-      category,
-      tags: Array.isArray(parsed.tags)
-        ? parsed.tags.map((t) => String(t).toLowerCase().trim()).filter(Boolean).slice(0, 5)
-        : [category.toLowerCase()],
-      seo_title: (parsed.seo_title || parsed.title || item.title).slice(0, 65),
-      seo_description: (parsed.seo_description || parsed.excerpt || item.summary || item.title).slice(0, 160),
-    };
-  } catch {
-    return null;
+      const htmlParts: string[] = [];
+      if (parsed.lead) {
+        htmlParts.push(`<p>${escapeHtml(String(parsed.lead))}</p>`);
+      }
+
+      if (Array.isArray(parsed.key_points) && parsed.key_points.length > 0) {
+        htmlParts.push('<h2>Poin Utama</h2>');
+        htmlParts.push(
+          `<ul>${parsed.key_points
+            .map((pt) => `<li>${escapeHtml(String(pt))}</li>`)
+            .join('')}</ul>`,
+        );
+      }
+
+      if (Array.isArray(parsed.sections)) {
+        for (const section of parsed.sections) {
+          if (section.heading) {
+            htmlParts.push(`<h2>${escapeHtml(String(section.heading))}</h2>`);
+          }
+          if (Array.isArray(section.paragraphs)) {
+            for (const p of section.paragraphs) {
+              if (p) htmlParts.push(`<p>${escapeHtml(String(p))}</p>`);
+            }
+          }
+        }
+      }
+
+      if (htmlParts.length === 0) {
+        htmlParts.push(`<p>${escapeHtml(parsed.excerpt || item.summary || item.title)}</p>`);
+      }
+
+      htmlParts.push(
+        `<p><strong>Sumber asli:</strong> <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.sourceName)}</a></p>`,
+      );
+
+      return {
+        draft: {
+          title: (parsed.title || item.title).slice(0, 120),
+          excerpt: (parsed.excerpt || item.summary || item.title).slice(0, 220),
+          content: htmlParts.join('\n'),
+          category,
+          tags: Array.isArray(parsed.tags)
+            ? parsed.tags.map((t) => String(t).toLowerCase().trim()).filter(Boolean).slice(0, 5)
+            : [category.toLowerCase()],
+          seo_title: (parsed.seo_title || parsed.title || item.title).slice(0, 65),
+          seo_description: (parsed.seo_description || parsed.excerpt || item.summary || item.title).slice(0, 160),
+        },
+      };
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : 'Gemini request gagal';
+    }
   }
+
+  return { draft: null, error: lastError };
 }
 
-function buildFallbackDraft(item: ParsedRssItem): EditorialDraft {
-  const cleanSummary = item.summary || item.title;
+function buildFallbackDraft(item: ParsedRssItem, sourceContext: string): EditorialDraft {
+  const paragraphs = (sourceContext || item.summary || item.title)
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .slice(0, 6);
+
   const content = [
-    `<p>${escapeHtml(cleanSummary)}</p>`,
-    `<p><em>Draft otomatis dari RSS terverifikasi (${escapeHtml(item.sourceName)}). Silakan tinjau, lengkapi konteks lokal Indonesia, lalu publikasikan.</em></p>`,
+    ...paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`),
+    `<p><em>Draft otomatis dari RSS terverifikasi (${escapeHtml(item.sourceName)}). Silakan tinjau, rapikan bahasa Indonesia, lalu publikasikan.</em></p>`,
     `<p><strong>Sumber asli:</strong> <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.sourceName)}</a></p>`,
   ].join('\n');
 
   return {
     title: item.title.slice(0, 120),
-    excerpt: cleanSummary.slice(0, 200),
+    excerpt: (item.summary || item.title).slice(0, 200),
     content,
     category: item.category,
     tags: [item.category.toLowerCase(), item.sourceName.toLowerCase().replace(/\s+/g, '-')],
     seo_title: item.title.slice(0, 60),
-    seo_description: cleanSummary.slice(0, 155),
+    seo_description: (item.summary || item.title).slice(0, 155),
   };
 }
 
@@ -306,7 +399,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
   const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
   const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const cronSecret = process.env.CRON_SECRET;
-  const geminiApiKey = process.env.GEMINI_API_KEY;
+  const geminiApiKey = process.env.GEMINI_API_KEY?.trim();
 
   if (!supabaseUrl || !supabaseAnonKey) {
     response.status(500).json({ error: 'Konfigurasi Supabase belum lengkap.' });
@@ -363,10 +456,10 @@ export default async function handler(request: VercelRequest, response: VercelRe
     return;
   }
 
-  const requestedLimit = Number(request.query.limit ?? 4);
-  const maxInsert = Math.min(Math.max(Number.isFinite(requestedLimit) ? requestedLimit : 4, 1), 8);
+  const requestedLimit = Number(request.query.limit ?? 3);
+  const maxInsert = Math.min(Math.max(Number.isFinite(requestedLimit) ? requestedLimit : 3, 1), 6);
 
-  // 1. Fetch all free RSS feeds in parallel with timeout
+  // 1. Fetch all free RSS feeds in parallel
   const feedResults = await Promise.allSettled(
     RSS_FEEDS.map(async (source) => {
       const controller = new AbortController();
@@ -386,7 +479,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
   );
 
   const nowMs = Date.now();
-  const maxAgeMs = 36 * 60 * 60 * 1000; // 36 hours freshness window
+  const maxAgeMs = 36 * 60 * 60 * 1000;
   const allItems: ParsedRssItem[] = [];
   let activeSources = 0;
 
@@ -406,13 +499,14 @@ export default async function handler(request: VercelRequest, response: VercelRe
       inserted: 0,
       scanned: 0,
       activeSources,
+      aiConfigured: Boolean(geminiApiKey),
       aiRewritten: false,
       message: 'Tidak ada berita baru dalam 36 jam terakhir dari sumber RSS.',
     });
     return;
   }
 
-  // 2. Fetch existing recent articles to deduplicate
+  // 2. Deduplicate against existing recent articles
   const { data: existingArticles } = await dbClient
     .from('articles')
     .select('slug, title')
@@ -422,7 +516,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
   const existingSlugs = new Set((existingArticles || []).map((a) => a.slug));
   const existingKeywordSets = (existingArticles || []).map((a) => new Set(extractKeywords(a.title)));
 
-  // 3. Cross-source validation scoring & deduplication
+  // 3. Cross-source validation scoring
   const keywordDocCount = new Map<string, number>();
   for (const item of allItems) {
     const uniqueWords = new Set(extractKeywords(item.title));
@@ -453,7 +547,6 @@ export default async function handler(request: VercelRequest, response: VercelRe
     const candidateSlug = slugify(candidate.item.title);
     if (!candidateSlug || existingSlugs.has(candidateSlug)) continue;
 
-    // Check similarity against existing DB articles and already selected items
     const isDuplicate = [...existingKeywordSets, ...selectedKeywordSets].some((wordSet) => {
       if (candidate.words.length === 0 || wordSet.size === 0) return false;
       const overlap = candidate.words.filter((w) => wordSet.has(w)).length;
@@ -467,15 +560,33 @@ export default async function handler(request: VercelRequest, response: VercelRe
     existingSlugs.add(candidateSlug);
   }
 
-  // 4. Build editorial drafts (with Gemini if configured, else clean structured fallback)
+  // 4. Fetch full article context in parallel, then rewrite with Gemini
+  const contexts = await Promise.all(
+    selected.map((item) => fetchArticleContext(item.link, item.summary)),
+  );
+
   let insertedCount = 0;
   let aiRewrittenCount = 0;
+  let aiError: string | undefined;
   const insertedTitles: string[] = [];
 
-  for (const item of selected) {
-    const aiDraft = geminiApiKey ? await rewriteWithGemini(item, geminiApiKey) : null;
-    if (aiDraft) aiRewrittenCount += 1;
-    const draft = aiDraft || buildFallbackDraft(item);
+  for (let i = 0; i < selected.length; i++) {
+    const item = selected[i];
+    const sourceContext = contexts[i];
+
+    let draft: EditorialDraft;
+    if (geminiApiKey) {
+      const aiResult = await rewriteWithGemini(item, sourceContext, geminiApiKey);
+      if (aiResult.draft) {
+        aiRewrittenCount += 1;
+        draft = aiResult.draft;
+      } else {
+        aiError = aiResult.error;
+        draft = buildFallbackDraft(item, sourceContext);
+      }
+    } else {
+      draft = buildFallbackDraft(item, sourceContext);
+    }
 
     const baseSlug = slugify(draft.title) || slugify(item.title);
     const finalSlug = existingSlugs.has(baseSlug)
@@ -510,7 +621,9 @@ export default async function handler(request: VercelRequest, response: VercelRe
     inserted: insertedCount,
     scanned: allItems.length,
     activeSources,
+    aiConfigured: Boolean(geminiApiKey),
     aiRewritten: aiRewrittenCount > 0,
+    aiError,
     titles: insertedTitles,
   });
 }

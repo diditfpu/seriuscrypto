@@ -264,9 +264,15 @@ export function AdminPage() {
     setError('');
     setMessage('');
     try {
-      const result = await triggerRssIngest(4);
+      const result = await triggerRssIngest(3);
       if (result.inserted > 0) {
-        const aiNote = result.aiRewritten ? ' (ditulis ulang AI ke Bahasa Indonesia)' : '';
+        const aiNote = result.aiRewritten
+          ? ' (ditulis lengkap oleh AI Gemini ke Bahasa Indonesia)'
+          : result.aiError
+            ? ` (Gemini gagal: ${result.aiError})`
+            : result.aiConfigured === false
+              ? ' (GEMINI_API_KEY belum terdeteksi di Vercel — pastikan sudah Redeploy)'
+              : '';
         setMessage(
           `Berhasil menambahkan ${result.inserted} draft berita valid dari ${result.activeSources} sumber RSS${aiNote}.`,
         );

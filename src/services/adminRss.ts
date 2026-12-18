@@ -4,12 +4,14 @@ export interface RssIngestResult {
   inserted: number;
   scanned: number;
   activeSources: number;
+  aiConfigured?: boolean;
   aiRewritten: boolean;
+  aiError?: string;
   titles?: string[];
   message?: string;
 }
 
-export async function triggerRssIngest(limit = 4): Promise<RssIngestResult> {
+export async function triggerRssIngest(limit = 3): Promise<RssIngestResult> {
   if (!supabase) {
     throw new Error('Supabase belum dikonfigurasi.');
   }
