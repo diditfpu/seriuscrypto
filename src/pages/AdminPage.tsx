@@ -429,7 +429,7 @@ function AdminShell({
   onLogout?: () => void;
 }) {
   return (
-    <div className="min-h-screen bg-[#08090c] text-slate-100">
+    <div className="min-h-screen text-slate-100">
       <header className="sticky top-0 z-30 border-b border-amber-400/15 bg-[#0a0c12]/95">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
