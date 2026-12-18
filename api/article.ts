@@ -156,7 +156,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
     <meta name="twitter:title" content="${escapeHtml(title)}">
     <meta name="twitter:description" content="${escapeHtml(description)}">
     <meta name="twitter:image" content="${escapeHtml(image)}">
-    <link rel="stylesheet" href="/assets/styles.css">
+    <link rel="stylesheet" href="/assets/app.css">
     <script type="application/ld+json">${escapeJson(structuredData)}</script>
   </head>
   <body style="margin:0;background:#08090c;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
@@ -171,7 +171,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
         </article>
       </main>
     </div>
-    <script type="module" src="/assets/index.js"></script>
+    <script type="module" src="/assets/app.js"></script>
   </body>
 </html>`);
 }

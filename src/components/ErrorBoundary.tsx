@@ -1,7 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 type Props = { children: ReactNode };
-type State = { hasError: boolean; isChunkError: boolean };
+type State = { hasError: boolean; isChunkError: boolean; errorDetail: string };
 
 const CHUNK_RELOAD_KEY = 'seriuscrypto-chunk-reload';
 
@@ -16,10 +16,14 @@ function isDynamicImportError(error: Error): boolean {
 }
 
 export class ErrorBoundary extends Component<Props, State> {
-  state: State = { hasError: false, isChunkError: false };
+  state: State = { hasError: false, isChunkError: false, errorDetail: '' };
 
   static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, isChunkError: isDynamicImportError(error) };
+    return {
+      hasError: true,
+      isChunkError: isDynamicImportError(error),
+      errorDetail: error?.message || '',
+    };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
@@ -48,6 +52,11 @@ export class ErrorBoundary extends Component<Props, State> {
               ? 'Versi terbaru situs baru saja dirilis. Muat ulang halaman untuk membuka versi terbaru.'
               : 'Muat ulang halaman untuk mencoba kembali.'}
           </p>
+          {!this.state.isChunkError && this.state.errorDetail && (
+            <p className="mt-2 break-words rounded-lg bg-black/40 p-2 font-mono text-[11px] text-rose-300/80">
+              {this.state.errorDetail}
+            </p>
+          )}
           <button
             type="button"
             onClick={() => {

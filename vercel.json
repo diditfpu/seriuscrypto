@@ -50,7 +50,7 @@
       ]
     },
     {
-      "source": "/assets/index.js",
+      "source": "/assets/app.js",
       "headers": [
         {
           "key": "Cache-Control",
@@ -59,7 +59,7 @@
       ]
     },
     {
-      "source": "/assets/styles.css",
+      "source": "/assets/app.css",
       "headers": [
         {
           "key": "Cache-Control",

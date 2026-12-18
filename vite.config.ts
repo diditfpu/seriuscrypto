@@ -8,10 +8,10 @@ export default defineConfig({
     chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
-        entryFileNames: 'assets/[name].js',
+        entryFileNames: 'assets/app.js',
         assetFileNames: (assetInfo) =>
           assetInfo.name?.endsWith('.css')
-            ? 'assets/styles.css'
+            ? 'assets/app.css'
             : 'assets/[name]-[hash][extname]',
         chunkFileNames: 'assets/[name]-[hash].js',
         manualChunks(id) {
