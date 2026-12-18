@@ -1,4 +1,10 @@
 {
+  "crons": [
+    {
+      "path": "/api/rss-ingest?limit=4",
+      "schedule": "0 */6 * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -113,7 +119,7 @@
       "destination": "/api/short-link?short_slug=:short_slug"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]
