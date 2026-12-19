@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Menu, X, Zap } from 'lucide-react';
 import logoImg from '../assets/logo.jpg';
+import { usePathname } from '../lib/router';
 
 const NAV_LINKS = [
   { href: '/', label: 'Beranda' },
@@ -11,7 +12,7 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  const currentPath = usePathname();
 
   const isActive = (href: string) => {
     if (href === '/') return currentPath === '/';

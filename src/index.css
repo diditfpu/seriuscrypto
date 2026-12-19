@@ -158,6 +158,81 @@
   animation: snowFall linear infinite;
 }
 
+/* Cinematic Page & First-Load Entrances (Pure GPU transform + opacity) */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.page-enter {
+  animation: pageEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cineHeroIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cine-hero {
+  animation: cineHeroIn 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cineRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cine-rise {
+  animation: cineRise 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cine-delay-1 { animation-delay: 80ms; }
+.cine-delay-2 { animation-delay: 160ms; }
+.cine-delay-3 { animation-delay: 240ms; }
+.cine-delay-4 { animation-delay: 320ms; }
+
+@keyframes popupBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popupCardIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.popup-backdrop-in {
+  animation: popupBackdropIn 220ms ease-out both;
+}
+
+.popup-card-in {
+  animation: popupCardIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .market-ticker {
   overflow: hidden;
 }

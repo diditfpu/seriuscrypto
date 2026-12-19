@@ -8,8 +8,6 @@ import {
   LogOut,
   Megaphone,
   Plus,
-  RefreshCw,
-  Rss,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { setSEO, resetSEO } from '../lib/seo';
@@ -21,7 +19,6 @@ import {
 } from '../services/adminArticles';
 import type { Article, ArticleInput, ArticleStatus } from '../services/articles';
 import { getAdminPopup, savePopup } from '../services/adminPopup';
-import { triggerRssIngest } from '../services/adminRss';
 import type { PopupSettings } from '../services/popup';
 import { AdminLogin } from '../components/admin/AdminLogin';
 import { ArticleListPanel } from '../components/admin/ArticleListPanel';
@@ -66,7 +63,6 @@ export function AdminPage() {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | ArticleStatus>('all');
   const [loading, setLoading] = useState(false);
-  const [ingestingRss, setIngestingRss] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [showPreview, setShowPreview] = useState(false);
@@ -259,39 +255,6 @@ export function AdminPage() {
     }
   };
 
-  const handleRssIngest = async () => {
-    setIngestingRss(true);
-    setError('');
-    setMessage('');
-    try {
-      const result = await triggerRssIngest(3);
-      if (result.inserted > 0) {
-        const aiNote = result.aiRewritten
-          ? ' (ditulis lengkap oleh AI Gemini ke Bahasa Indonesia)'
-          : result.aiError
-            ? ` (Gemini gagal: ${result.aiError})`
-            : result.aiConfigured === false
-              ? ' (GEMINI_API_KEY belum terdeteksi di Vercel — pastikan sudah Redeploy)'
-              : '';
-        setMessage(
-          `Berhasil menambahkan ${result.inserted} draft berita valid dari ${result.activeSources} sumber RSS${aiNote}.`,
-        );
-        setStatusFilter('draft');
-        setActiveTab('list');
-        await reloadArticles();
-      } else {
-        setMessage(
-          result.message ||
-            `Tidak ada berita baru yang unik dari ${result.scanned} item RSS yang dipindai.`,
-        );
-      }
-    } catch (rssError) {
-      setError(rssError instanceof Error ? rssError.message : 'Gagal mengambil berita RSS.');
-    } finally {
-      setIngestingRss(false);
-    }
-  };
-
   const login = async (event: FormEvent) => {
     event.preventDefault();
     if (!supabase) return;
@@ -331,8 +294,6 @@ export function AdminPage() {
   return (
     <AdminShell
       sessionEmail={sessionEmail}
-      ingestingRss={ingestingRss}
-      onIngestRss={() => void handleRssIngest()}
       onNewArticle={openNew}
       onLogout={() => void supabase?.auth.signOut()}
     >
@@ -459,15 +420,11 @@ export function AdminPage() {
 function AdminShell({
   children,
   sessionEmail,
-  ingestingRss = false,
-  onIngestRss,
   onNewArticle,
   onLogout,
 }: {
   children: ReactNode;
   sessionEmail?: string | null;
-  ingestingRss?: boolean;
-  onIngestRss?: () => void;
   onNewArticle?: () => void;
   onLogout?: () => void;
 }) {
@@ -500,23 +457,6 @@ function AdminShell({
               <span>Lihat Situs</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
-
-            {onIngestRss && (
-              <button
-                type="button"
-                onClick={onIngestRss}
-                disabled={ingestingRss}
-                title="Ambil berita terbaru & valid dari RSS gratis ke Draft"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-400/10 px-3 py-2 text-xs font-bold text-amber-300 transition-colors hover:bg-amber-400/20 disabled:opacity-50"
-              >
-                {ingestingRss ? (
-                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Rss className="h-3.5 w-3.5" />
-                )}
-                <span className="hidden sm:inline">{ingestingRss ? 'Mengambil RSS...' : 'Ambil RSS'}</span>
-              </button>
-            )}
 
             {onNewArticle && (
               <button

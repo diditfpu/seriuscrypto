@@ -97,7 +97,7 @@ export function HomePage() {
     <EditorialLayout prices={prices} btcData={btcData} isLive={isLive}>
       <div className="space-y-12">
         {/* Luxury Editorial Hero Masthead Card */}
-        <section className="editorial-card-gold relative overflow-hidden rounded-3xl p-5 sm:p-8 lg:p-10">
+        <section className="cine-hero editorial-card-gold relative overflow-hidden rounded-3xl p-5 sm:p-8 lg:p-10">
           {/* Lightweight GPU-composited right-to-left gold sheen */}
           <div aria-hidden="true" className="hero-shimmer" />
           {/* Subtle static gold corner accent */}
@@ -111,12 +111,12 @@ export function HomePage() {
 
           <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1 text-[11px] font-semibold text-amber-300">
+              <div className="cine-rise inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1 text-[11px] font-semibold text-amber-300">
                 <Sparkles className="h-3.5 w-3.5 text-amber-400" />
                 <span>Media Insight Crypto &amp; Geopolitik Indonesia</span>
               </div>
 
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[2.85rem] leading-[1.12]">
+              <h1 className="cine-rise cine-delay-1 mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[2.85rem] leading-[1.12]">
                 Berita Crypto, Analisis{' '}
                 <span className="bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
                   Market &amp; Geopolitik
@@ -124,11 +124,11 @@ export function HomePage() {
                 Global
               </h1>
 
-              <p className="mt-3.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="cine-rise cine-delay-2 mt-3.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
                 Kami menyaring kebisingan pasar untuk menyajikan berita aset digital, likuiditas makro ekonomi, dan dinamika geopolitik yang berdampak pada portofolio Anda.
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="cine-rise cine-delay-3 mt-6 flex flex-wrap items-center gap-3">
                 <a
                   href="/news"
                   className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-[0_8px_24px_-6px_rgba(245,158,11,0.5)] transition-transform hover:scale-[1.02] active:scale-[0.98] sm:text-sm"
@@ -147,7 +147,7 @@ export function HomePage() {
             </div>
 
             {/* Right Quick Market Pulse Panel */}
-            <div className="lg:col-span-4">
+            <div className="cine-rise cine-delay-4 lg:col-span-4">
               <div className="rounded-2xl border border-white/[0.08] bg-black/40 p-4">
                 <div className="mb-3 flex items-center justify-between text-[11px] font-mono">
                   <span className="font-bold uppercase tracking-wider text-amber-300">
