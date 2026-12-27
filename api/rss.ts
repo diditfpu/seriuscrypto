@@ -1,28 +1,37 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { toIsoDate } from '../shared/dates';
-import { PAGE_SEO, SITE_LANGUAGE, SITE_NAME, SITE_URL } from '../shared/site';
-import { escapeXml, getSupabaseClient, setXmlHeaders } from './_lib/http';
+import { toIsoDate } from '../shared/dates.js';
+import { PAGE_SEO, SITE_LANGUAGE, SITE_NAME, SITE_URL } from '../shared/site.js';
+import { escapeXml, getSupabaseClient, setXmlHeaders, withApiHandler } from './_lib/http.js';
 
-export default async function handler(_request: VercelRequest, response: VercelResponse) {
+async function handler(_request: VercelRequest, response: VercelResponse) {
   const supabase = getSupabaseClient();
-  if (!supabase) {
-    response.status(500).send('RSS configuration is missing.');
-    return;
+  let articles: Array<{
+    title: string;
+    slug: string;
+    excerpt: string;
+    category: string;
+    published_at: string | null;
+    updated_at: string | null;
+  }> = [];
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('articles')
+        .select('title, slug, excerpt, category, published_at, updated_at')
+        .eq('status', 'published')
+        .order('published_at', { ascending: false })
+        .limit(40);
+
+      if (!error) {
+        articles = data || [];
+      }
+    } catch (error) {
+      console.error('Unable to load RSS articles', error);
+    }
   }
 
-  const { data, error } = await supabase
-    .from('articles')
-    .select('title, slug, excerpt, category, published_at, updated_at')
-    .eq('status', 'published')
-    .order('published_at', { ascending: false })
-    .limit(40);
-
-  if (error) {
-    response.status(500).send('Unable to build RSS feed.');
-    return;
-  }
-
-  const items = (data || [])
+  const items = articles
     .map((article) => {
       const url = `${SITE_URL}/news/${article.slug}`;
       const published = toIsoDate(article.published_at) || new Date().toISOString();
@@ -53,3 +62,5 @@ ${items}
   setXmlHeaders(response, 'application/rss+xml; charset=utf-8');
   response.status(200).send(xml);
 }
+
+export default withApiHandler(handler);

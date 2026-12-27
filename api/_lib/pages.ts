@@ -4,10 +4,10 @@ import {
   PAGE_SEO,
   PUBLISHER,
   SITE_URL,
-} from '../../shared/site';
-import { escapeHtml } from './http';
-import type { ArticleListItem } from './http';
-import { homeJsonLd, pageJsonLd, renderArticleCards, renderDocument } from './document';
+} from '../../shared/site.js';
+import { escapeHtml } from './http.js';
+import type { ArticleListItem } from './http.js';
+import { homeJsonLd, pageJsonLd, renderArticleCards, renderDocument } from './document.js';
 
 function section(title: string, html: string) {
   return `<section style="margin:0 0 28px;">

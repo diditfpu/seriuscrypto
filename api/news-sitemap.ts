@@ -1,29 +1,31 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { isWithinLastHours, toIsoDate } from '../shared/dates';
-import { SITE_LANGUAGE, SITE_NAME, SITE_URL } from '../shared/site';
-import { escapeXml, getSupabaseClient, setXmlHeaders } from './_lib/http';
+import { isWithinLastHours, toIsoDate } from '../shared/dates.js';
+import { SITE_LANGUAGE, SITE_NAME, SITE_URL } from '../shared/site.js';
+import { escapeXml, getSupabaseClient, setXmlHeaders, withApiHandler } from './_lib/http.js';
 
-export default async function handler(_request: VercelRequest, response: VercelResponse) {
+async function handler(_request: VercelRequest, response: VercelResponse) {
   const supabase = getSupabaseClient();
-  if (!supabase) {
-    response.status(500).send('News sitemap configuration is missing.');
-    return;
+  let articles: Array<{ title: string; slug: string; published_at: string | null }> = [];
+
+  if (supabase) {
+    try {
+      const since = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+      const { data, error } = await supabase
+        .from('articles')
+        .select('title, slug, published_at')
+        .eq('status', 'published')
+        .gte('published_at', since)
+        .order('published_at', { ascending: false });
+
+      if (!error) {
+        articles = data || [];
+      }
+    } catch (error) {
+      console.error('Unable to load news sitemap articles', error);
+    }
   }
 
-  const since = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
-  const { data, error } = await supabase
-    .from('articles')
-    .select('title, slug, published_at')
-    .eq('status', 'published')
-    .gte('published_at', since)
-    .order('published_at', { ascending: false });
-
-  if (error) {
-    response.status(500).send('Unable to build news sitemap.');
-    return;
-  }
-
-  const urls = (data || [])
+  const urls = articles
     .filter((article) => isWithinLastHours(article.published_at, 48))
     .map((article) => {
       const published = toIsoDate(article.published_at) || new Date().toISOString();
@@ -50,3 +52,5 @@ ${urls}
   setXmlHeaders(response, 'application/xml; charset=utf-8');
   response.status(200).send(xml);
 }
+
+export default withApiHandler(handler);

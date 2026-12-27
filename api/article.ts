@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { renderArticleBodyHtml, stripHtml } from '../shared/articleHtml';
-import { clampModifiedDate, formatIndonesianDate, toIsoDate } from '../shared/dates';
+import { renderArticleBodyHtml, stripHtml } from '../shared/articleHtml.js';
+import { clampModifiedDate, formatIndonesianDate, toIsoDate } from '../shared/dates.js';
 import {
   DEFAULT_AUTHOR,
   DEFAULT_OG_IMAGE,
@@ -8,16 +8,17 @@ import {
   OG_IMAGE_WIDTH,
   SITE_NAME,
   SITE_URL,
-} from '../shared/site';
-import { organizationSchema, renderDocument } from './_lib/document';
+} from '../shared/site.js';
+import { organizationSchema, renderDocument } from './_lib/document.js';
 import {
   acceptsMarkdown,
   escapeHtml,
   getSupabaseClient,
   setHtmlHeaders,
+  withApiHandler,
   type ArticleListItem,
   type ArticleRecord,
-} from './_lib/http';
+} from './_lib/http.js';
 
 function setMarkdownResponse(response: VercelResponse, content: string) {
   const body = `${content.trim()}\n`;
@@ -32,7 +33,7 @@ function articleUrl(slug: string) {
   return `${SITE_URL}/news/${encodeURIComponent(slug)}`;
 }
 
-export default async function handler(request: VercelRequest, response: VercelResponse) {
+async function handler(request: VercelRequest, response: VercelResponse) {
   const slug = typeof request.query.slug === 'string' ? request.query.slug.trim() : '';
   const supabase = getSupabaseClient();
 
@@ -42,20 +43,35 @@ export default async function handler(request: VercelRequest, response: VercelRe
     return;
   }
 
-  const { data: article, error } = await supabase
-    .from('articles')
-    .select('title, slug, excerpt, content, category, tags, cover_image_url, seo_title, seo_description, published_at, updated_at')
-    .eq('slug', slug)
-    .eq('status', 'published')
-    .maybeSingle();
+  let article: ArticleRecord | null = null;
+  try {
+    const { data, error } = await supabase
+      .from('articles')
+      .select('title, slug, excerpt, content, category, tags, cover_image_url, seo_title, seo_description, published_at, updated_at')
+      .eq('slug', slug)
+      .eq('status', 'published')
+      .maybeSingle();
 
-  if (error || !article) {
+    if (error || !data) {
+      setHtmlHeaders(response, 'public, s-maxage=60');
+      response.status(404).send('Artikel tidak ditemukan.');
+      return;
+    }
+    article = data as ArticleRecord;
+  } catch (error) {
+    console.error('Unable to load article', error);
     setHtmlHeaders(response, 'public, s-maxage=60');
     response.status(404).send('Artikel tidak ditemukan.');
     return;
   }
 
-  const record = article as ArticleRecord;
+  if (!article) {
+    setHtmlHeaders(response, 'public, s-maxage=60');
+    response.status(404).send('Artikel tidak ditemukan.');
+    return;
+  }
+
+  const record = article;
   const title = record.seo_title || `${record.title} | ${SITE_NAME}`;
   const description = record.seo_description || record.excerpt || '';
   const excerpt = record.excerpt || record.seo_description || '';
@@ -83,15 +99,21 @@ export default async function handler(request: VercelRequest, response: VercelRe
     return;
   }
 
-  const { data: relatedRows } = await supabase
-    .from('articles')
-    .select('title, slug, excerpt, category, published_at, updated_at, cover_image_url')
-    .eq('status', 'published')
-    .neq('slug', record.slug)
-    .order('published_at', { ascending: false })
-    .limit(12);
+  let relatedRows: ArticleListItem[] = [];
+  try {
+    const { data } = await supabase
+      .from('articles')
+      .select('title, slug, excerpt, category, published_at, updated_at, cover_image_url')
+      .eq('status', 'published')
+      .neq('slug', record.slug)
+      .order('published_at', { ascending: false })
+      .limit(12);
+    relatedRows = (data || []) as ArticleListItem[];
+  } catch (error) {
+    console.error('Unable to load related articles', error);
+  }
 
-  const related = ((relatedRows || []) as ArticleListItem[])
+  const related = relatedRows
     .filter((item) => item.category === record.category)
     .slice(0, 4);
 
@@ -204,3 +226,5 @@ export default async function handler(request: VercelRequest, response: VercelRe
     `,
   }));
 }
+
+export default withApiHandler(handler);
