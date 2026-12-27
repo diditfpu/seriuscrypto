@@ -1,3 +1,5 @@
+import { isHeadingText } from '../../shared/articleHtml';
+
 const allowedTags = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'H2', 'H3', 'UL', 'OL', 'LI', 'A']);
 const dropWithChildrenTags = new Set([
   'SCRIPT',
@@ -14,6 +16,40 @@ const dropWithChildrenTags = new Set([
 export function isSafeHttpUrl(url: string | null | undefined): url is string {
   if (!url) return false;
   return /^https?:\/\//i.test(url.trim());
+}
+
+function isBoldOnlyElement(element: HTMLElement) {
+  const children = [...element.childNodes].filter(
+    (node) => node.nodeType !== Node.TEXT_NODE || (node.textContent || '').trim(),
+  );
+  return (
+    children.length === 1 &&
+    children[0].nodeType === Node.ELEMENT_NODE &&
+    ['B', 'STRONG'].includes((children[0] as HTMLElement).tagName)
+  );
+}
+
+export function promoteArticleHeadings(html: string) {
+  if (typeof DOMParser === 'undefined' || !html) return html;
+
+  const document = new DOMParser().parseFromString(`<div id="article-root">${html}</div>`, 'text/html');
+  const root = document.getElementById('article-root');
+  if (!root) return html;
+
+  [...root.children].forEach((child) => {
+    const element = child as HTMLElement;
+    if (element.tagName === 'H2' || element.tagName === 'H3') return;
+    if (element.tagName !== 'P' && element.tagName !== 'DIV') return;
+
+    const text = (element.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!isBoldOnlyElement(element) && !isHeadingText(text)) return;
+
+    const heading = document.createElement('h2');
+    heading.innerHTML = element.innerHTML;
+    element.replaceWith(heading);
+  });
+
+  return root.innerHTML;
 }
 
 export function sanitizeRichText(value: string) {
@@ -62,5 +98,5 @@ export function sanitizeRichText(value: string) {
   };
 
   document.body.childNodes.forEach((node) => visit(node, clean));
-  return clean.innerHTML;
+  return promoteArticleHeadings(clean.innerHTML);
 }

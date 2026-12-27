@@ -34,8 +34,11 @@ export function Footer() {
             <ul className="mt-3 space-y-2 text-xs">
               <li><a href="/" className="hover:text-amber-300 transition-colors">Beranda</a></li>
               <li><a href="/news" className="hover:text-amber-300 transition-colors">Berita Terbaru</a></li>
-              <li><a href="/about" className="hover:text-amber-300 transition-colors">Tentang Kami</a></li>
+              <li><a href="/about" className="hover:text-amber-300 transition-colors">Tentang &amp; Tim Redaksi</a></li>
+              <li><a href="/pedoman-media-siber" className="hover:text-amber-300 transition-colors">Pedoman Media Siber</a></li>
+              <li><a href="/privacy" className="hover:text-amber-300 transition-colors">Kebijakan Privasi</a></li>
               <li><a href="/contact" className="hover:text-amber-300 transition-colors">Kontak</a></li>
+              <li><a href="/rss.xml" className="hover:text-amber-300 transition-colors">RSS</a></li>
             </ul>
           </div>
 

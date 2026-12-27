@@ -1,9 +1,10 @@
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Eye, FilePlus2, Globe, Save, X } from 'lucide-react';
 import type { Article, ArticleInput, ArticleStatus } from '../../services/articles';
 import { getOptimizedImageUrl } from '../../lib/media';
 import { sanitizeRichText } from '../../lib/richText';
 import { RichTextEditor } from './RichTextEditor';
+import { parseTagsInput } from '../../../shared/tags';
 
 const CATEGORIES = ['Market', 'Regulasi', 'Blockchain', 'Geopolitik'];
 const STATUSES: ArticleStatus[] = ['draft', 'published', 'scheduled', 'archived'];
@@ -46,6 +47,7 @@ export function ArticleEditorForm({
 }: ArticleEditorFormProps) {
   const seoTitleLen = (form.seo_title || form.title).length;
   const seoDescLen = (form.seo_description || form.excerpt).length;
+  const [tagsText, setTagsText] = useState(() => form.tags.join(', '));
 
   return (
     <>
@@ -210,16 +212,12 @@ export function ArticleEditorForm({
               </span>
               <input
                 type="text"
-                value={form.tags.join(', ')}
-                onChange={(e) =>
-                  onUpdateForm(
-                    'tags',
-                    e.target.value
-                      .split(',')
-                      .map((tag) => tag.trim())
-                      .filter(Boolean),
-                  )
-                }
+                value={tagsText}
+                onChange={(e) => {
+                  const nextValue = e.target.value;
+                  setTagsText(nextValue);
+                  onUpdateForm('tags', parseTagsInput(nextValue));
+                }}
                 placeholder="bitcoin, makro, the-fed"
                 className="admin-control"
               />

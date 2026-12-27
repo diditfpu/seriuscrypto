@@ -62,6 +62,13 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/news/:slug",
@@ -83,7 +90,7 @@
           "value": "text/markdown"
         }
       ],
-      "destination": "/api/markdown?path=/news"
+      "destination": "/api/page?path=/news"
     },
     {
       "source": "/about",
@@ -94,7 +101,7 @@
           "value": "text/markdown"
         }
       ],
-      "destination": "/api/markdown?path=/about"
+      "destination": "/api/page?path=/about"
     },
     {
       "source": "/contact",
@@ -105,7 +112,29 @@
           "value": "text/markdown"
         }
       ],
-      "destination": "/api/markdown?path=/contact"
+      "destination": "/api/page?path=/contact"
+    },
+    {
+      "source": "/privacy",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "text/markdown"
+        }
+      ],
+      "destination": "/api/page?path=/privacy"
+    },
+    {
+      "source": "/pedoman-media-siber",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "text/markdown"
+        }
+      ],
+      "destination": "/api/page?path=/pedoman-media-siber"
     },
     {
       "source": "/",
@@ -116,7 +145,7 @@
           "value": "text/markdown"
         }
       ],
-      "destination": "/api/markdown?path=/"
+      "destination": "/api/page?path=/"
     },
     {
       "source": "/news/:slug",
@@ -127,12 +156,48 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/news-sitemap.xml",
+      "destination": "/api/news-sitemap"
+    },
+    {
+      "source": "/rss.xml",
+      "destination": "/api/rss"
+    },
+    {
       "source": "/n/:short_slug",
       "destination": "/api/short-link?short_slug=:short_slug"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/",
+      "destination": "/api/page?path=/"
+    },
+    {
+      "source": "/news",
+      "destination": "/api/page?path=/news"
+    },
+    {
+      "source": "/about",
+      "destination": "/api/page?path=/about"
+    },
+    {
+      "source": "/contact",
+      "destination": "/api/page?path=/contact"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/api/page?path=/privacy"
+    },
+    {
+      "source": "/pedoman-media-siber",
+      "destination": "/api/page?path=/pedoman-media-siber"
+    },
+    {
+      "source": "/admin",
       "destination": "/index.html"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/api/not-found"
     }
   ]
 }

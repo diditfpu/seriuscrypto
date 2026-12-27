@@ -1,28 +1,24 @@
-import { createClient } from '@supabase/supabase-js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { SITE_URL } from '../shared/site';
+import { escapeXml, getSupabaseClient, setXmlHeaders } from './_lib/http';
 
-const SITE_URL = 'https://seriuscrypto.id';
-
-function escapeXml(value: string) {
-  return value.replace(/[<>&'"]/g, (character) => ({
-    '<': '&lt;',
-    '>': '&gt;',
-    '&': '&amp;',
-    "'": '&apos;',
-    '"': '&quot;',
-  })[character] || character);
-}
+const STATIC_PAGES = [
+  { path: '/', changefreq: 'daily', priority: '1.0' },
+  { path: '/news', changefreq: 'daily', priority: '0.9' },
+  { path: '/about', changefreq: 'monthly', priority: '0.6' },
+  { path: '/contact', changefreq: 'monthly', priority: '0.5' },
+  { path: '/privacy', changefreq: 'yearly', priority: '0.4' },
+  { path: '/pedoman-media-siber', changefreq: 'yearly', priority: '0.4' },
+] as const;
 
 export default async function handler(_request: VercelRequest, response: VercelResponse) {
-  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+  const supabase = getSupabaseClient();
 
-  if (!supabaseUrl || !supabaseAnonKey) {
+  if (!supabase) {
     response.status(500).send('Sitemap configuration is missing.');
     return;
   }
 
-  const supabase = createClient(supabaseUrl, supabaseAnonKey);
   const { data, error } = await supabase
     .from('articles')
     .select('slug, updated_at, published_at')
@@ -34,6 +30,11 @@ export default async function handler(_request: VercelRequest, response: VercelR
     return;
   }
 
+  const staticUrls = STATIC_PAGES.map(
+    (page) =>
+      `  <url><loc>${SITE_URL}${page.path === '/' ? '/' : page.path}</loc><changefreq>${page.changefreq}</changefreq><priority>${page.priority}</priority></url>`,
+  ).join('\n');
+
   const articleUrls = (data || []).map((article) => `
   <url>
     <loc>${SITE_URL}/news/${escapeXml(article.slug)}</loc>
@@ -44,13 +45,9 @@ export default async function handler(_request: VercelRequest, response: VercelR
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${SITE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>${SITE_URL}/news</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
-  <url><loc>${SITE_URL}/about</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>${SITE_URL}/contact</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>${articleUrls}
+${staticUrls}${articleUrls}
 </urlset>`;
 
-  response.setHeader('Content-Type', 'application/xml; charset=utf-8');
-  response.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
+  setXmlHeaders(response, 'application/xml; charset=utf-8');
   response.status(200).send(xml);
 }

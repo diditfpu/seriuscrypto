@@ -7,14 +7,58 @@ export interface SEOConfig {
   canonical?: string;
   ldJson?: object;
   robots?: string;
+  publishedTime?: string | null;
+  modifiedTime?: string | null;
 }
 
 function setMetaContent(selector: string, value: string) {
   document.querySelector(selector)?.setAttribute('content', value);
 }
 
+function upsertMeta(selector: string, attributes: Record<string, string>, value: string) {
+  let element = document.querySelector<HTMLMetaElement>(selector);
+  if (!element) {
+    element = document.createElement('meta');
+    Object.entries(attributes).forEach(([key, attrValue]) => element?.setAttribute(key, attrValue));
+    document.head.appendChild(element);
+  }
+  element.content = value;
+}
+
+function upsertJsonLd(ldJson: object) {
+  const scripts = [...document.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]')];
+  const primary =
+    document.querySelector<HTMLScriptElement>('#ld-json-primary') ||
+    document.querySelector<HTMLScriptElement>('#ld-json-dynamic') ||
+    scripts[0] ||
+    document.createElement('script');
+
+  if (!primary.parentNode) {
+    primary.type = 'application/ld+json';
+    document.head.appendChild(primary);
+  }
+
+  primary.id = 'ld-json-primary';
+  primary.textContent = JSON.stringify(ldJson);
+
+  scripts.forEach((script) => {
+    if (script !== primary) script.remove();
+  });
+}
+
 export function setSEO(config: SEOConfig): void {
-  const { title, description, ogType, ogImage, ogUrl, canonical, ldJson, robots } = config;
+  const {
+    title,
+    description,
+    ogType,
+    ogImage,
+    ogUrl,
+    canonical,
+    ldJson,
+    robots,
+    publishedTime,
+    modifiedTime,
+  } = config;
 
   document.title = title;
   setMetaContent('meta[name="description"]', description);
@@ -24,6 +68,16 @@ export function setSEO(config: SEOConfig): void {
   setMetaContent('meta[property="og:description"]', description);
   if (ogImage) setMetaContent('meta[property="og:image"]', ogImage);
   if (ogUrl) setMetaContent('meta[property="og:url"]', ogUrl);
+
+  upsertMeta('meta[property="og:image:width"]', { property: 'og:image:width' }, '1280');
+  upsertMeta('meta[property="og:image:height"]', { property: 'og:image:height' }, '720');
+
+  if (publishedTime) {
+    upsertMeta('meta[property="article:published_time"]', { property: 'article:published_time' }, publishedTime);
+  }
+  if (modifiedTime) {
+    upsertMeta('meta[property="article:modified_time"]', { property: 'article:modified_time' }, modifiedTime);
+  }
 
   setMetaContent('meta[name="twitter:title"]', title);
   setMetaContent('meta[name="twitter:description"]', description);
@@ -47,19 +101,14 @@ export function setSEO(config: SEOConfig): void {
       document.head.appendChild(canonicalEl);
     }
     canonicalEl.href = canonical;
+
+    document.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]').forEach((link) => {
+      link.href = canonical;
+    });
   }
 
-  const existingLd = document.querySelector<HTMLScriptElement>('script[type="application/ld+json"]#ld-json-dynamic');
   if (ldJson) {
-    const ldEl = existingLd ?? document.createElement('script');
-    if (!existingLd) {
-      ldEl.type = 'application/ld+json';
-      ldEl.id = 'ld-json-dynamic';
-      document.head.appendChild(ldEl);
-    }
-    ldEl.textContent = JSON.stringify(ldJson);
-  } else if (existingLd) {
-    existingLd.remove();
+    upsertJsonLd(ldJson);
   }
 }
 

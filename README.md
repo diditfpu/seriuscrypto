@@ -34,6 +34,8 @@ Harga crypto dipanggil melalui `/api/market`, bukan langsung dari browser. Tamba
 
 Artikel memiliki URL permanen `/news/{slug}`, metadata SEO dari field `seo_title` dan `seo_description`, Open Graph, schema `NewsArticle`, serta sitemap dinamis di `/sitemap.xml`. Untuk sitemap Vercel, tambahkan `SUPABASE_URL` dan `SUPABASE_ANON_KEY` sebagai environment variables server-side (tanpa prefix `VITE_`).
 
+Halaman publik `/`, `/news`, `/about`, `/contact`, `/privacy`, dan `/pedoman-media-siber` di-render di server agar HTML, canonical, dan tautan artikel dapat dibaca crawler tanpa JavaScript. Feed tambahan tersedia di `/news-sitemap.xml` (Google News, 48 jam terakhir) dan `/rss.xml`. Nama penanggung jawab serta struktur redaksi dapat diubah di [`shared/site.ts`](./shared/site.ts).
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

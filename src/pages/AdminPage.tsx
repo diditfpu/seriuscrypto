@@ -66,6 +66,7 @@ export function AdminPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [showPreview, setShowPreview] = useState(false);
+  const [editorKey, setEditorKey] = useState(0);
   const [popup, setPopup] = useState<PopupSettings | null>(null);
   const [popupHeadline, setPopupHeadline] = useState('');
   const [popupImageUrl, setPopupImageUrl] = useState<string | null>(null);
@@ -160,6 +161,7 @@ export function AdminPage() {
   const openNew = () => {
     setEditing(null);
     setForm(emptyArticle);
+    setEditorKey((value) => value + 1);
     setError('');
     setMessage('');
     setActiveTab('editor');
@@ -169,6 +171,7 @@ export function AdminPage() {
   const openEdit = (article: Article) => {
     setEditing(article);
     setForm({ ...article, tags: article.tags ?? [] });
+    setEditorKey((value) => value + 1);
     setError('');
     setMessage('');
     setActiveTab('editor');
@@ -184,6 +187,7 @@ export function AdminPage() {
       setMessage(editing ? 'Artikel berhasil diperbarui.' : 'Artikel berhasil dibuat.');
       setEditing(null);
       setForm(emptyArticle);
+      setEditorKey((value) => value + 1);
       await reloadArticles();
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : 'Gagal menyimpan artikel.');
@@ -399,6 +403,7 @@ export function AdminPage() {
 
             <div className={`lg:col-span-7 xl:col-span-8 ${activeTab === 'list' ? 'hidden lg:block' : 'block'}`}>
               <ArticleEditorForm
+                key={`${editing?.id ?? 'new'}-${editorKey}`}
                 editing={editing}
                 form={form}
                 loading={loading}
