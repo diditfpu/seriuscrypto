@@ -5,6 +5,9 @@ import { navigate, usePathname } from './lib/router';
 const NewsPage = lazy(() => import('./pages/NewsPage').then((m) => ({ default: m.NewsPage })));
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
 const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage })));
+const PedomanPage = lazy(() => import('./pages/PedomanPage').then((m) => ({ default: m.PedomanPage })));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 const ArticlePage = lazy(() => import('./pages/ArticlePage').then((m) => ({ default: m.ArticlePage })));
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
 
@@ -60,7 +63,15 @@ export function App() {
       }
 
       if (url.origin !== window.location.origin) return;
-      if (url.pathname.startsWith('/api/') || url.pathname === '/sitemap.xml') return;
+      if (
+        url.pathname.startsWith('/api/') ||
+        url.pathname === '/sitemap.xml' ||
+        url.pathname === '/news-sitemap.xml' ||
+        url.pathname === '/rss.xml' ||
+        url.pathname === '/robots.txt'
+      ) {
+        return;
+      }
 
       event.preventDefault();
       navigate(`${url.pathname}${url.search}${url.hash}`);
@@ -107,8 +118,26 @@ export function App() {
         <ContactPage />
       </Suspense>
     );
-  } else {
+  } else if (path === '/privacy') {
+    page = (
+      <Suspense fallback={<PageFallback />}>
+        <PrivacyPage />
+      </Suspense>
+    );
+  } else if (path === '/pedoman-media-siber') {
+    page = (
+      <Suspense fallback={<PageFallback />}>
+        <PedomanPage />
+      </Suspense>
+    );
+  } else if (path === '/') {
     page = <HomePage />;
+  } else {
+    page = (
+      <Suspense fallback={<PageFallback />}>
+        <NotFoundPage />
+      </Suspense>
+    );
   }
 
   return (

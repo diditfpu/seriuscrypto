@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import type { Article, ArticleInput } from './articles';
+import { normalizeTags } from '../../shared/tags';
 
 const maxCoverSize = 5 * 1024 * 1024;
 const allowedCoverTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
@@ -45,6 +46,7 @@ export async function saveArticle(input: ArticleInput, id?: string): Promise<Art
 
   const payload = {
     ...input,
+    tags: normalizeTags(input.tags),
     published_at: input.status === 'published' ? input.published_at || new Date().toISOString() : input.published_at,
     author_id: userData.user.id,
   };

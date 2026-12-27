@@ -15,6 +15,7 @@ import { EditorialLayout } from '../layouts/EditorialLayout';
 import { useMarketData } from '../hooks/useMarketData';
 import { resetSEO, setSEO } from '../lib/seo';
 import logoImg from '../assets/logo.jpg';
+import { CONTACT_EMAIL, EDITORIAL_TEAM, PAGE_SEO, PUBLISHER } from '../../shared/site';
 
 const SITE_URL = 'https://seriuscrypto.id';
 
@@ -79,9 +80,8 @@ export function AboutPage() {
 
   useEffect(() => {
     setSEO({
-      title: 'Tentang SeriusCryptoID | Media Insight Crypto & Geopolitik',
-      description:
-        'Kenali SeriusCryptoID, platform media independen Indonesia yang menyajikan berita crypto, analisis makro ekonomi, dan dinamika geopolitik.',
+      title: PAGE_SEO.about.title,
+      description: PAGE_SEO.about.description,
       ogType: 'website',
       ogUrl: `${SITE_URL}/about`,
       canonical: `${SITE_URL}/about`,
@@ -103,11 +103,14 @@ export function AboutPage() {
               </span>
 
               <h1 className="mt-4 text-3xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-4xl lg:text-[2.65rem]">
+                Tentang SeriusCryptoID &amp; Tim Redaksi
+              </h1>
+              <p className="mt-3 text-lg font-semibold text-slate-200 sm:text-xl">
                 Menyaring Kebisingan Pasar, Menghadirkan{' '}
                 <span className="bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
                   Perspektif Global
                 </span>
-              </h1>
+              </p>
 
               <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
                 <strong className="text-amber-300">SeriusCryptoID</strong> adalah platform media dan edukasi independen Indonesia yang membedah keterkaitan antara aset kripto, kebijakan makro ekonomi, dan dinamika geopolitik dunia secara jernih.
@@ -242,6 +245,61 @@ export function AboutPage() {
               );
             })}
           </div>
+        </section>
+
+        <section id="redaksi" className="editorial-card scroll-mt-24 rounded-2xl p-6 sm:p-7">
+          <p className="text-xs font-mono font-bold uppercase tracking-widest text-amber-400">
+            Penerbit &amp; Redaksi
+          </p>
+          <h2 className="mt-2 text-xl font-extrabold text-white sm:text-2xl">
+            Informasi Penerbit dan Tim Redaksi
+          </h2>
+          <div className="mt-4 grid grid-cols-1 gap-3 text-sm text-slate-300 sm:grid-cols-2">
+            <p>
+              <span className="block text-xs uppercase tracking-wider text-slate-500">Nama media</span>
+              {PUBLISHER.legalName}
+            </p>
+            <p>
+              <span className="block text-xs uppercase tracking-wider text-slate-500">Situs resmi</span>
+              <a href={PUBLISHER.url} className="text-amber-300 hover:underline">
+                {PUBLISHER.url}
+              </a>
+            </p>
+            <p>
+              <span className="block text-xs uppercase tracking-wider text-slate-500">Email redaksi</span>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-amber-300 hover:underline">
+                {CONTACT_EMAIL}
+              </a>
+            </p>
+            <p>
+              <span className="block text-xs uppercase tracking-wider text-slate-500">Wilayah liputan</span>
+              {PUBLISHER.areaServed}
+            </p>
+          </div>
+          <p className="mt-4 text-sm leading-relaxed text-slate-400">
+            Misi editorial SeriusCryptoID adalah menyajikan berita crypto dan geopolitik yang akurat, berkonteks, dan
+            edukatif. Media ini dikelola secara independen oleh Sotoshi Nakamoto.
+          </p>
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {EDITORIAL_TEAM.map((member) => (
+              <div key={member.role} className="rounded-xl border border-white/[0.06] bg-black/30 p-4">
+                <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-400">{member.role}</p>
+                <p className="mt-1 text-sm font-bold text-white">{member.name}</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-400">{member.bio}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-5 text-xs text-slate-400">
+            Baca{' '}
+            <a href="/pedoman-media-siber" className="text-amber-300 hover:underline">
+              Pedoman Media Siber
+            </a>{' '}
+            dan{' '}
+            <a href="/privacy" className="text-amber-300 hover:underline">
+              Kebijakan Privasi
+            </a>
+            .
+          </p>
         </section>
 
         {/* Dual CTA Box */}

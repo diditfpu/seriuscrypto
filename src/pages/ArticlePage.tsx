@@ -24,8 +24,8 @@ import {
 import { getActivePopup, type PopupSettings } from '../services/popup';
 import { isSafeHttpUrl, sanitizeRichText } from '../lib/richText';
 import { resetSEO, setSEO } from '../lib/seo';
-
-const SITE_URL = 'https://seriuscrypto.id';
+import { clampModifiedDate, toIsoDate } from '../../shared/dates';
+import { DEFAULT_AUTHOR, SITE_URL, SOCIAL_PROFILES } from '../../shared/site';
 
 function applyArticleSEO(article: Article) {
   const title = article.seo_title || `${article.title} — SeriusCryptoID`;
@@ -36,6 +36,8 @@ function applyArticleSEO(article: Article) {
     '';
   const image = article.cover_image_url || `${SITE_URL}/logo.jpg`;
   const url = `${SITE_URL}/news/${article.slug}`;
+  const datePublished = toIsoDate(article.published_at);
+  const dateModified = clampModifiedDate(article.published_at, article.updated_at);
 
   setSEO({
     title,
@@ -44,6 +46,8 @@ function applyArticleSEO(article: Article) {
     ogImage: image,
     ogUrl: url,
     canonical: url,
+    publishedTime: datePublished,
+    modifiedTime: dateModified,
     ldJson: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -51,21 +55,32 @@ function applyArticleSEO(article: Article) {
           '@type': 'NewsArticle',
           headline: article.title,
           description,
-          image: [image],
-          datePublished: article.published_at,
-          dateModified: article.updated_at || article.published_at,
+          image: [
+            {
+              '@type': 'ImageObject',
+              url: image,
+              width: 1280,
+              height: 720,
+            },
+          ],
+          datePublished,
+          dateModified,
+          inLanguage: 'id-ID',
           author: {
-            '@type': 'Organization',
-            name: 'SeriusCryptoID',
-            url: SITE_URL,
+            '@type': 'Person',
+            name: DEFAULT_AUTHOR.name,
+            url: DEFAULT_AUTHOR.url,
+            jobTitle: DEFAULT_AUTHOR.jobTitle,
           },
           publisher: {
             '@type': 'Organization',
             name: 'SeriusCryptoID',
+            url: SITE_URL,
             logo: {
               '@type': 'ImageObject',
               url: `${SITE_URL}/logo.jpg`,
             },
+            sameAs: [...SOCIAL_PROFILES],
           },
           mainEntityOfPage: {
             '@type': 'WebPage',
@@ -218,7 +233,9 @@ export function ArticlePage({
               )}
 
               <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-slate-400">
-                <span className="font-semibold text-slate-200">Tim Redaksi SeriusCryptoID</span>
+                <a href={DEFAULT_AUTHOR.path} className="font-semibold text-slate-200 hover:text-amber-300">
+                  {DEFAULT_AUTHOR.name}
+                </a>
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarDays className="h-3.5 w-3.5 text-amber-400" />
                   <time dateTime={article.published_at || article.created_at}>
@@ -229,6 +246,20 @@ export function ArticlePage({
                     })}
                   </time>
                 </span>
+                {clampModifiedDate(article.published_at, article.updated_at) &&
+                  article.published_at &&
+                  clampModifiedDate(article.published_at, article.updated_at) !== toIsoDate(article.published_at) && (
+                    <span className="inline-flex items-center gap-1.5">
+                      Diperbarui
+                      <time dateTime={clampModifiedDate(article.published_at, article.updated_at) || undefined}>
+                        {new Date(article.updated_at).toLocaleDateString('id-ID', {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric',
+                        })}
+                      </time>
+                    </span>
+                  )}
                 <span className="inline-flex items-center gap-1.5">
                   <Clock3 className="h-3.5 w-3.5 text-amber-400" />
                   {estimateReadingMinutes(article.content)} menit baca

@@ -1,42 +1,23 @@
-import { createClient } from '@supabase/supabase-js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-
-const SITE_URL = 'https://seriuscrypto.id';
-
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;',
-  })[character] || character);
-}
-
-function escapeJson(value: unknown) {
-  return JSON.stringify(value).replace(/</g, '\\u003c');
-}
-
-function acceptsMarkdown(request: VercelRequest) {
-  const accept = request.headers.accept || '';
-  return accept.split(',').some((value) => value.trim().split(';')[0] === 'text/markdown');
-}
-
-function stripToPlainText(value: string) {
-  return value
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|h[1-6]|li)>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/\r?\n{3,}/g, '\n\n')
-    .trim();
-}
+import { renderArticleBodyHtml, stripHtml } from '../shared/articleHtml';
+import { clampModifiedDate, formatIndonesianDate, toIsoDate } from '../shared/dates';
+import {
+  DEFAULT_AUTHOR,
+  DEFAULT_OG_IMAGE,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
+  SITE_NAME,
+  SITE_URL,
+} from '../shared/site';
+import { organizationSchema, renderDocument } from './_lib/document';
+import {
+  acceptsMarkdown,
+  escapeHtml,
+  getSupabaseClient,
+  setHtmlHeaders,
+  type ArticleListItem,
+  type ArticleRecord,
+} from './_lib/http';
 
 function setMarkdownResponse(response: VercelResponse, content: string) {
   const body = `${content.trim()}\n`;
@@ -47,17 +28,21 @@ function setMarkdownResponse(response: VercelResponse, content: string) {
   response.status(200).send(body);
 }
 
+function articleUrl(slug: string) {
+  return `${SITE_URL}/news/${encodeURIComponent(slug)}`;
+}
+
 export default async function handler(request: VercelRequest, response: VercelResponse) {
   const slug = typeof request.query.slug === 'string' ? request.query.slug.trim() : '';
-  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+  const supabase = getSupabaseClient();
 
-  if (!slug || slug.length > 200 || !supabaseUrl || !supabaseAnonKey) {
+  if (!slug || slug.length > 200 || !supabase) {
+    setHtmlHeaders(response, 'public, s-maxage=60');
     response.status(404).send('Artikel tidak ditemukan.');
     return;
   }
 
-  const { data: article, error } = await createClient(supabaseUrl, supabaseAnonKey)
+  const { data: article, error } = await supabase
     .from('articles')
     .select('title, slug, excerpt, content, category, tags, cover_image_url, seo_title, seo_description, published_at, updated_at')
     .eq('slug', slug)
@@ -65,113 +50,157 @@ export default async function handler(request: VercelRequest, response: VercelRe
     .maybeSingle();
 
   if (error || !article) {
+    setHtmlHeaders(response, 'public, s-maxage=60');
     response.status(404).send('Artikel tidak ditemukan.');
     return;
   }
 
-  const title = article.seo_title || `${article.title} | SeriusCryptoID`;
-  const description = article.seo_description || article.excerpt || '';
-  const url = `${SITE_URL}/news/${encodeURIComponent(article.slug)}`;
-  const image = article.cover_image_url || `${SITE_URL}/logo.jpg`;
-  const plainBody = stripToPlainText(article.content || '');
+  const record = article as ArticleRecord;
+  const title = record.seo_title || `${record.title} | ${SITE_NAME}`;
+  const description = record.seo_description || record.excerpt || '';
+  const excerpt = record.excerpt || record.seo_description || '';
+  const url = articleUrl(record.slug);
+  const image = record.cover_image_url || DEFAULT_OG_IMAGE;
+  const datePublished = toIsoDate(record.published_at);
+  const dateModified = clampModifiedDate(record.published_at, record.updated_at);
+  const tags = Array.isArray(record.tags) ? record.tags.filter(Boolean) : [];
 
   if (acceptsMarkdown(request)) {
-    const tags = Array.isArray(article.tags) ? article.tags.map((tag: string) => `\`${tag}\``).join(', ') : '';
     setMarkdownResponse(response, [
-      `# ${stripToPlainText(article.title)}`,
+      `# ${stripHtml(record.title)}`,
       '',
-      `- **Kategori:** ${stripToPlainText(article.category || 'News')}`,
-      `- **Terbit:** ${article.published_at || 'Belum tersedia'}`,
+      `- **Kategori:** ${stripHtml(record.category || 'News')}`,
+      `- **Penulis:** ${DEFAULT_AUTHOR.name}`,
+      `- **Terbit:** ${record.published_at || 'Belum tersedia'}`,
       `- **URL:** ${url}`,
       `- **Cover:** ${image}`,
-      tags ? `- **Tag:** ${tags}` : '',
+      tags.length > 0 ? `- **Tag:** ${tags.map((tag) => `\`${tag}\``).join(', ')}` : '',
       '',
-      stripToPlainText(article.excerpt || ''),
+      stripHtml(excerpt),
       '',
-      plainBody,
+      stripHtml(record.content || ''),
     ].filter(Boolean).join('\n'));
     return;
   }
+
+  const { data: relatedRows } = await supabase
+    .from('articles')
+    .select('title, slug, excerpt, category, published_at, updated_at, cover_image_url')
+    .eq('status', 'published')
+    .neq('slug', record.slug)
+    .order('published_at', { ascending: false })
+    .limit(12);
+
+  const related = ((relatedRows || []) as ArticleListItem[])
+    .filter((item) => item.category === record.category)
+    .slice(0, 4);
 
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'NewsArticle',
-        headline: article.title,
+        headline: record.title,
         description,
-        image: [image],
-        datePublished: article.published_at,
-        dateModified: article.updated_at || article.published_at,
-        author: { '@type': 'Organization', name: 'SeriusCryptoID', url: SITE_URL },
-        publisher: {
-          '@type': 'Organization',
-          name: 'SeriusCryptoID',
-          url: SITE_URL,
-          logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.jpg` },
+        image: [
+          {
+            '@type': 'ImageObject',
+            url: image,
+            width: OG_IMAGE_WIDTH,
+            height: OG_IMAGE_HEIGHT,
+          },
+        ],
+        datePublished,
+        dateModified,
+        inLanguage: 'id-ID',
+        author: {
+          '@type': 'Person',
+          name: DEFAULT_AUTHOR.name,
+          url: DEFAULT_AUTHOR.url,
+          jobTitle: DEFAULT_AUTHOR.jobTitle,
         },
+        publisher: organizationSchema(),
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+        keywords: tags.join(', ') || undefined,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${SITE_URL}/` },
           { '@type': 'ListItem', position: 2, name: 'Berita', item: `${SITE_URL}/news` },
-          { '@type': 'ListItem', position: 3, name: article.title, item: url },
+          { '@type': 'ListItem', position: 3, name: record.title, item: url },
         ],
       },
+      organizationSchema(),
     ],
   };
 
-  const bodyParagraphsHtml = plainBody
-    .split(/\n+/)
-    .filter(Boolean)
-    .slice(0, 30)
-    .map((paragraph) => `<p style="margin:0 0 16px;line-height:1.75;color:#cbd5e1;">${escapeHtml(paragraph)}</p>`)
-    .join('');
+  const relatedHtml = related.length
+    ? `<aside style="margin-top:36px;">
+        <h2 style="margin:0 0 12px;color:#fbbf24;font-size:0.85rem;letter-spacing:0.08em;text-transform:uppercase;">Baca Juga</h2>
+        <ul style="list-style:none;padding:0;margin:0;">
+          ${related
+            .map(
+              (item) =>
+                `<li style="margin:0 0 10px;"><a href="/news/${encodeURIComponent(item.slug)}" style="color:#e2e8f0;text-decoration:none;">${escapeHtml(item.title)}</a></li>`,
+            )
+            .join('')}
+        </ul>
+      </aside>`
+    : '';
 
-  response.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
-  response.setHeader('Content-Type', 'text/html; charset=utf-8');
-  response.setHeader('Vary', 'Accept');
-  response.status(200).send(`<!doctype html>
-<html lang="id" class="dark">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${escapeHtml(title)}</title>
-    <meta name="description" content="${escapeHtml(description)}">
-    <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="canonical" href="${escapeHtml(url)}">
-    <link rel="alternate" hreflang="id" href="${escapeHtml(url)}">
-    <link rel="alternate" hreflang="x-default" href="${escapeHtml(url)}">
-    <meta property="og:type" content="article">
-    <meta property="og:site_name" content="SeriusCryptoID">
-    <meta property="og:locale" content="id_ID">
-    <meta property="og:title" content="${escapeHtml(title)}">
-    <meta property="og:description" content="${escapeHtml(description)}">
-    <meta property="og:url" content="${escapeHtml(url)}">
-    <meta property="og:image" content="${escapeHtml(image)}">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${escapeHtml(title)}">
-    <meta name="twitter:description" content="${escapeHtml(description)}">
-    <meta name="twitter:image" content="${escapeHtml(image)}">
-    <link rel="stylesheet" href="/assets/app.css">
-    <script type="application/ld+json">${escapeJson(structuredData)}</script>
-  </head>
-  <body style="margin:0;background:#08090c;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-    <div id="root">
-      <main style="max-width:48rem;margin:0 auto;padding:32px 16px;">
-        <article>
-          <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#fbbf24;margin:0 0 8px;">${escapeHtml(article.category || 'Berita')}</p>
-          <h1 style="font-size:clamp(1.75rem,3.5vw,2.5rem);font-weight:800;line-height:1.18;color:#fff;margin:0 0 14px;">${escapeHtml(article.title)}</h1>
-          ${description ? `<p style="font-size:16px;line-height:1.6;color:#94a3b8;margin:0 0 24px;">${escapeHtml(description)}</p>` : ''}
-          ${article.cover_image_url ? `<img src="${escapeHtml(article.cover_image_url)}" alt="${escapeHtml(article.title)}" style="width:100%;height:auto;border-radius:16px;margin:0 0 24px;" />` : ''}
-          <div>${bodyParagraphsHtml}</div>
-        </article>
-      </main>
-    </div>
-    <script type="module" src="/assets/app.js"></script>
-  </body>
-</html>`);
+  const tagsHtml = tags.length
+    ? `<p style="margin:24px 0 0;">${tags
+        .map(
+          (tag) =>
+            `<a href="/news?q=${encodeURIComponent(tag)}" style="display:inline-block;margin:0 8px 8px 0;color:#cbd5e1;text-decoration:none;">#${escapeHtml(tag)}</a>`,
+        )
+        .join('')}</p>`
+    : '';
+
+  const extraHead = [
+    datePublished ? `<meta property="article:published_time" content="${escapeHtml(datePublished)}">` : '',
+    dateModified ? `<meta property="article:modified_time" content="${escapeHtml(dateModified)}">` : '',
+    `<meta property="article:author" content="${escapeHtml(DEFAULT_AUTHOR.url)}">`,
+    `<meta property="og:image:alt" content="${escapeHtml(record.title)}">`,
+  ].join('\n    ');
+
+  const publishedLabel = formatIndonesianDate(record.published_at);
+  const modifiedLabel = dateModified && datePublished && dateModified !== datePublished
+    ? formatIndonesianDate(dateModified)
+    : '';
+
+  setHtmlHeaders(response);
+  response.status(200).send(renderDocument({
+    title,
+    description,
+    canonical: url,
+    ogType: 'article',
+    image,
+    jsonLd: structuredData,
+    extraHead,
+    body: `
+      <nav aria-label="Breadcrumb" style="margin:0 0 18px;font-size:13px;color:#94a3b8;">
+        <a href="/" style="color:#cbd5e1;text-decoration:none;">Beranda</a>
+        <span> / </span>
+        <a href="/news" style="color:#cbd5e1;text-decoration:none;">Berita</a>
+        <span> / </span>
+        <span>${escapeHtml(record.title)}</span>
+      </nav>
+      <article>
+        <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#fbbf24;margin:0 0 8px;">${escapeHtml(record.category || 'Berita')}</p>
+        <h1 style="font-size:clamp(1.75rem,3.5vw,2.5rem);font-weight:800;line-height:1.18;color:#fff;margin:0 0 14px;">${escapeHtml(record.title)}</h1>
+        ${excerpt ? `<p style="font-size:16px;line-height:1.6;color:#94a3b8;margin:0 0 16px;">${escapeHtml(excerpt)}</p>` : ''}
+        <p style="margin:0 0 20px;font-size:14px;color:#cbd5e1;">
+          Oleh <a href="${escapeHtml(DEFAULT_AUTHOR.path)}" style="color:#fbbf24;text-decoration:none;">${escapeHtml(DEFAULT_AUTHOR.name)}</a>
+          ${datePublished ? ` · <time datetime="${escapeHtml(datePublished)}">${escapeHtml(publishedLabel)}</time>` : ''}
+          ${modifiedLabel && dateModified ? ` · Diperbarui <time datetime="${escapeHtml(dateModified)}">${escapeHtml(modifiedLabel)}</time>` : ''}
+        </p>
+        ${record.cover_image_url ? `<img src="${escapeHtml(record.cover_image_url)}" alt="${escapeHtml(record.title)}" width="${OG_IMAGE_WIDTH}" height="${OG_IMAGE_HEIGHT}" style="width:100%;height:auto;border-radius:16px;margin:0 0 24px;" />` : ''}
+        <div>${renderArticleBodyHtml(record.content || '', escapeHtml)}</div>
+        ${tagsHtml}
+      </article>
+      ${relatedHtml}
+    `,
+  }));
 }

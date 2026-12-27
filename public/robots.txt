@@ -3,3 +3,4 @@ Disallow: /admin
 Allow: /
 Content-Signal: ai-train=yes, search=yes, ai-input=yes
 Sitemap: https://seriuscrypto.id/sitemap.xml
+Sitemap: https://seriuscrypto.id/news-sitemap.xml

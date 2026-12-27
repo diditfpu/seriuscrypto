@@ -6,7 +6,10 @@
 
 - [Beranda](https://seriuscrypto.id/): Ringkasan market dan berita terbaru.
 - [Newsroom](https://seriuscrypto.id/news): Daftar berita crypto, blockchain, market, regulasi, dan geopolitik.
-- [Tentang SeriusCryptoID](https://seriuscrypto.id/about): Profil dan fokus editorial.
+- [Tentang & Tim Redaksi](https://seriuscrypto.id/about): Profil, misi editorial, dan struktur redaksi.
+- [Pedoman Media Siber](https://seriuscrypto.id/pedoman-media-siber): Standar editorial, koreksi, dan hak jawab.
+- [Kebijakan Privasi](https://seriuscrypto.id/privacy): Kebijakan data dan privasi pembaca.
+- [Kontak](https://seriuscrypto.id/contact): Email redaksi hi@seriuscrypto.id.
 
 ## Konten artikel
 
@@ -17,5 +20,7 @@
 ## Data dan kontak
 
 - [Sitemap](https://seriuscrypto.id/sitemap.xml): Daftar URL publik yang dapat dirayapi.
+- [News Sitemap](https://seriuscrypto.id/news-sitemap.xml): Artikel yang terbit dalam 48 jam terakhir.
+- [RSS](https://seriuscrypto.id/rss.xml): Umpan sindikasi berita terbaru.
 - Bahasa utama: Indonesia (`id-ID`).
 - Topik: cryptocurrency, blockchain, aset digital, market, regulasi, edukasi, dan geopolitik.
