@@ -66,7 +66,7 @@ ${stories || 'Belum ada berita yang dipublikasikan.'}
 
 ${PAGE_SEO.about.description}
 
-SeriusCryptoID adalah media independen Indonesia. Struktur redaksi dan informasi penerbit tersedia di halaman ini.
+SeriusCryptoID adalah media independen Indonesia yang dikelola oleh Sotoshi Nakamoto, Penanggung Jawab dan Pemimpin Redaksi.
 
 - [Pedoman Media Siber](${SITE_URL}/pedoman-media-siber)
 - [Kebijakan Privasi](${SITE_URL}/privacy)

@@ -15,36 +15,17 @@ export const SOCIAL_PROFILES = [
 ] as const;
 
 export const DEFAULT_AUTHOR = {
-  name: 'Tim Redaksi SeriusCryptoID',
+  name: 'Sotoshi Nakamoto',
   path: '/about#redaksi',
   url: `${SITE_URL}/about#redaksi`,
-  jobTitle: 'Redaksi',
+  jobTitle: 'Penanggung Jawab & Pemimpin Redaksi',
 } as const;
 
-/**
- * Ganti placeholder di bawah dengan nama asli pengelola/redaksi.
- * File ini dipakai halaman Tentang, SSR, dan structured data.
- */
 export const EDITORIAL_TEAM = [
   {
-    role: 'Penanggung Jawab',
-    name: '[Nama Penanggung Jawab]',
-    bio: 'Bertanggung jawab atas kebijakan umum penerbitan SeriusCryptoID.',
-  },
-  {
-    role: 'Pemimpin Redaksi',
-    name: '[Nama Pemimpin Redaksi]',
-    bio: 'Memimpin rapat redaksi, standar liputan, dan keputusan publikasi.',
-  },
-  {
-    role: 'Redaktur Pelaksana',
-    name: '[Nama Redaktur Pelaksana]',
-    bio: 'Mengawasi alur naskah harian, penyuntingan, dan akurasi data pasar.',
-  },
-  {
-    role: 'Tim Redaksi',
-    name: 'Tim Redaksi SeriusCryptoID',
-    bio: 'Menulis dan menyunting berita crypto, market, regulasi, dan geopolitik.',
+    role: 'Penanggung Jawab & Pemimpin Redaksi',
+    name: 'Sotoshi Nakamoto',
+    bio: 'Mengelola SeriusCryptoID secara independen, termasuk kebijakan penerbitan, standar liputan, dan keputusan publikasi.',
   },
 ] as const;
 

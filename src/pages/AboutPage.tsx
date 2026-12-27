@@ -278,7 +278,7 @@ export function AboutPage() {
           </div>
           <p className="mt-4 text-sm leading-relaxed text-slate-400">
             Misi editorial SeriusCryptoID adalah menyajikan berita crypto dan geopolitik yang akurat, berkonteks, dan
-            edukatif. Nama penanggung jawab dapat diperbarui pada daftar berikut.
+            edukatif. Media ini dikelola secara independen oleh Sotoshi Nakamoto.
           </p>
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {EDITORIAL_TEAM.map((member) => (
