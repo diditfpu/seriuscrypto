@@ -1,6 +1,24 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
+type ApiHandler = (
+  request: VercelRequest,
+  response: VercelResponse,
+) => unknown | Promise<unknown>;
+
+export function withApiHandler(handler: ApiHandler) {
+  return async (request: VercelRequest, response: VercelResponse) => {
+    try {
+      await handler(request, response);
+    } catch (error) {
+      console.error('Unhandled API error', error);
+      if (!response.headersSent) {
+        response.status(500).send('A temporary server error occurred.');
+      }
+    }
+  };
+}
+
 export function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => ({
     '&': '&amp;',
@@ -34,7 +52,13 @@ export function getSupabaseClient(): SupabaseClient | null {
   const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseAnonKey) return null;
-  return createClient(supabaseUrl, supabaseAnonKey);
+
+  try {
+    return createClient(supabaseUrl, supabaseAnonKey);
+  } catch (error) {
+    console.error('Unable to create Supabase client', error);
+    return null;
+  }
 }
 
 export function setHtmlHeaders(response: VercelResponse, cacheControl = 'public, s-maxage=300, stale-while-revalidate=3600') {

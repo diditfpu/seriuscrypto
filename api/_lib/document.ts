@@ -7,8 +7,8 @@ import {
   SITE_NAME,
   SITE_URL,
   SOCIAL_PROFILES,
-} from '../../shared/site';
-import { escapeHtml, escapeJson } from './http';
+} from '../../shared/site.js';
+import { escapeHtml, escapeJson } from './http.js';
 
 const NAV_LINKS = [
   { href: '/', label: 'Beranda' },

@@ -1,10 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { withApiHandler } from './_lib/http.js';
 
 const COINGECKO_URL = 'https://api.coingecko.com/api/v3';
 const coinIds = ['bitcoin', 'ethereum', 'solana', 'binancecoin', 'ripple', 'dogecoin', 'cardano', 'avalanche-2', 'chainlink'];
 const allowedDays = new Set([1, 7, 14, 30]);
 
-export default async function handler(request: VercelRequest, response: VercelResponse) {
+async function handler(request: VercelRequest, response: VercelResponse) {
   const apiKey = process.env.COINGECKO_API_KEY;
   const type = request.query.type === 'chart' ? 'chart' : 'prices';
   const requestedDays = Number(request.query.days);
@@ -31,3 +32,5 @@ export default async function handler(request: VercelRequest, response: VercelRe
     response.status(502).json({ error: 'Sumber data market sementara tidak dapat dihubungi.' });
   }
 }
+
+export default withApiHandler(handler);

@@ -1,7 +1,13 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { PAGE_SEO, SITE_URL } from '../shared/site';
-import { acceptsMarkdown, getSupabaseClient, setHtmlHeaders, type ArticleListItem } from './_lib/http';
-import { renderNotFoundPage, renderStaticPage } from './_lib/pages';
+import { PAGE_SEO, SITE_URL } from '../shared/site.js';
+import {
+  acceptsMarkdown,
+  getSupabaseClient,
+  setHtmlHeaders,
+  withApiHandler,
+  type ArticleListItem,
+} from './_lib/http.js';
+import { renderNotFoundPage, renderStaticPage } from './_lib/pages.js';
 
 const PAGE_PATHS = new Set(Object.values(PAGE_SEO).map((page) => page.path));
 
@@ -14,15 +20,20 @@ async function loadArticles(limit: number): Promise<ArticleListItem[]> {
   const supabase = getSupabaseClient();
   if (!supabase) return [];
 
-  const { data, error } = await supabase
-    .from('articles')
-    .select('title, slug, excerpt, category, published_at, updated_at, cover_image_url')
-    .eq('status', 'published')
-    .order('published_at', { ascending: false })
-    .limit(limit);
+  try {
+    const { data, error } = await supabase
+      .from('articles')
+      .select('title, slug, excerpt, category, published_at, updated_at, cover_image_url')
+      .eq('status', 'published')
+      .order('published_at', { ascending: false })
+      .limit(limit);
 
-  if (error) return [];
-  return (data || []) as ArticleListItem[];
+    if (error) return [];
+    return (data || []) as ArticleListItem[];
+  } catch (error) {
+    console.error('Unable to load articles for SSR page', error);
+    return [];
+  }
 }
 
 function markdownForPage(path: string, articles: ArticleListItem[]) {
@@ -102,7 +113,7 @@ Koreksi dan hak jawab: hi@seriuscrypto.id
   return null;
 }
 
-export default async function handler(request: VercelRequest, response: VercelResponse) {
+async function handler(request: VercelRequest, response: VercelResponse) {
   const rawPath = typeof request.query.path === 'string' ? request.query.path : '/';
   const path = normalizePath(rawPath);
 
@@ -139,3 +150,5 @@ export default async function handler(request: VercelRequest, response: VercelRe
   setHtmlHeaders(response);
   response.status(200).send(html);
 }
+
+export default withApiHandler(handler);
