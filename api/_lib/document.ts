@@ -8,6 +8,7 @@ import {
   SITE_URL,
   SOCIAL_PROFILES,
 } from '../../shared/site.js';
+import { formatIndonesianDateTimeCompact, toIsoDate } from '../../shared/dates.js';
 import { escapeHtml, escapeJson } from './http.js';
 
 const NAV_LINKS = [
@@ -167,10 +168,16 @@ export function renderArticleCards(
     ${articles
       .map((article) => {
         const href = `/news/${encodeURIComponent(article.slug)}`;
+        const publishedIso = toIsoDate(article.published_at);
+        const publishedLabel = formatIndonesianDateTimeCompact(article.published_at);
+        const publishedHtml = publishedIso && publishedLabel
+          ? `<p style="margin:8px 0 0;font-size:12px;color:#94a3b8;"><time datetime="${escapeHtml(publishedIso)}">${escapeHtml(publishedLabel)}</time></p>`
+          : '';
         return `<li style="border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:16px;background:#101218;">
           <p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#fbbf24;">${escapeHtml(article.category || 'Berita')}</p>
           <h2 style="margin:0 0 8px;font-size:1.15rem;line-height:1.35;"><a href="${href}" style="color:#fff;text-decoration:none;">${escapeHtml(article.title)}</a></h2>
           ${article.excerpt ? `<p style="margin:0;color:#94a3b8;line-height:1.6;">${escapeHtml(article.excerpt)}</p>` : ''}
+          ${publishedHtml}
         </li>`;
       })
       .join('')}

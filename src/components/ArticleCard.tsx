@@ -1,5 +1,6 @@
 import { ArrowUpRight, CalendarDays, Eye, Newspaper } from 'lucide-react';
 import type { ArticleSummary } from '../services/articles';
+import { formatIndonesianDateTimeCompact, toIsoDate } from '../../shared/dates';
 import { ArticleImage } from './ArticleImage';
 
 interface ArticleCardProps {
@@ -10,11 +11,7 @@ interface ArticleCardProps {
 
 function formatDate(dateString: string | null) {
   if (!dateString) return 'Terbaru';
-  return new Date(dateString).toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+  return formatIndonesianDateTimeCompact(dateString) || 'Terbaru';
 }
 
 export function ArticleCard({ article, variant = 'compact', priority = false }: ArticleCardProps) {
@@ -55,9 +52,12 @@ export function ArticleCard({ article, variant = 'compact', priority = false }: 
               <span className="rounded-md bg-amber-400/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300 border border-amber-400/25">
                 {article.category}
               </span>
-              <span className="text-[11px] font-mono text-slate-400">
+              <time
+                className="text-[11px] font-mono text-slate-400"
+                dateTime={toIsoDate(article.published_at) || undefined}
+              >
                 {formatDate(article.published_at)}
-              </span>
+              </time>
             </div>
 
             <h2 className="mt-3.5 text-xl font-extrabold leading-snug tracking-tight text-white transition-colors group-hover:text-amber-300 sm:text-2xl">
@@ -126,10 +126,13 @@ export function ArticleCard({ article, variant = 'compact', priority = false }: 
         </div>
 
         <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3 text-[11px] text-slate-400">
-          <span className="inline-flex items-center gap-1.5">
+          <time
+            className="inline-flex items-center gap-1.5"
+            dateTime={toIsoDate(article.published_at) || undefined}
+          >
             <CalendarDays className="h-3.5 w-3.5 text-amber-400/70" />
             {formatDate(article.published_at)}
-          </span>
+          </time>
           <span className="inline-flex items-center gap-1.5 font-mono">
             <Eye className="h-3.5 w-3.5 text-amber-400/70" />
             {article.views_count.toLocaleString('id-ID')}
