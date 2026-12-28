@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { HomePage } from './pages/HomePage';
+import { useLanguage } from './i18n/useLanguage';
 import { navigate, usePathname } from './lib/router';
 
 const NewsPage = lazy(() => import('./pages/NewsPage').then((m) => ({ default: m.NewsPage })));
@@ -12,11 +13,12 @@ const ArticlePage = lazy(() => import('./pages/ArticlePage').then((m) => ({ defa
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 function PageFallback() {
+  const { t } = useLanguage();
   return (
     <div className="min-h-screen flex items-center justify-center p-6">
       <div className="flex flex-col items-center gap-3">
         <span className="h-7 w-7 rounded-full border-2 border-amber-400/25 border-t-amber-400 animate-spin" />
-        <span className="font-mono text-xs text-slate-400">Memuat halaman...</span>
+        <span className="font-mono text-xs text-slate-400">{t('loading.page')}</span>
       </div>
     </div>
   );

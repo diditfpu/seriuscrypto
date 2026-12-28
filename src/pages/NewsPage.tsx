@@ -6,10 +6,13 @@ import { Pagination } from '../components/Pagination';
 import { useMarketData } from '../hooks/useMarketData';
 import { getPublishedArticles, type ArticleSummary } from '../services/articles';
 import { resetSEO, setSEO } from '../lib/seo';
+import { useLanguage } from '../i18n/useLanguage';
+import { translateCategory } from '../i18n/messages';
 
 const SITE_URL = 'https://seriuscrypto.id';
 
 export function NewsPage() {
+  const { language, t } = useLanguage();
   const { prices, btcData, isLive } = useMarketData();
   const [articles, setArticles] = useState<ArticleSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -37,7 +40,7 @@ export function NewsPage() {
         if (active) setArticles(list);
       })
       .catch((err: unknown) => {
-        if (active) setError(err instanceof Error ? err.message : 'Berita gagal dimuat.');
+        if (active) setError(err instanceof Error ? err.message : 'load');
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -93,14 +96,17 @@ export function NewsPage() {
         {/* Header & Search */}
         <section className="border-b border-white/[0.08] pb-6">
           <p className="text-xs font-mono font-bold uppercase tracking-widest text-amber-400">
-            Newsroom SeriusCryptoID
+            {t('news.kicker')}
           </p>
           <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Berita Crypto &amp; Geopolitik Indonesia
+            {t('news.title')}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-400">
-            Liputan terkurasi seputar aset kripto, kebijakan bank sentral, regulasi, dan dinamika geopolitik global.
+            {t('news.lead')}
           </p>
+          {language === 'en' && (
+            <p className="mt-2 text-[11px] font-mono text-slate-500">{t('news.translating')}</p>
+          )}
 
           {/* Search & Category Controls */}
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -113,8 +119,8 @@ export function NewsPage() {
                   setQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Cari berita, Bitcoin, geopolitik..."
-                aria-label="Cari berita"
+                placeholder={t('news.searchPlaceholder')}
+                aria-label={t('news.searchAria')}
                 className="w-full rounded-xl border border-white/10 bg-[#101218] py-2.5 pl-9 pr-9 text-sm text-white placeholder:text-slate-500 outline-none focus:border-amber-400/50"
               />
               {query && (
@@ -124,7 +130,7 @@ export function NewsPage() {
                     setQuery('');
                     setCurrentPage(1);
                   }}
-                  aria-label="Hapus pencarian"
+                  aria-label={t('news.clearSearch')}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-white"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -147,7 +153,7 @@ export function NewsPage() {
                       : 'border border-white/[0.08] bg-[#101218] text-slate-300 hover:border-amber-400/40 hover:text-white'
                   }`}
                 >
-                  {cat}
+                  {cat === 'Semua' ? t('news.all') : translateCategory(language, cat)}
                 </button>
               ))}
             </div>
@@ -165,14 +171,14 @@ export function NewsPage() {
 
         {!isLoading && error && (
           <div className="rounded-xl border border-rose-400/20 bg-rose-500/10 p-6 text-center text-sm text-rose-300">
-            {error}
+            {error === 'load' ? t('news.loadError') : error}
           </div>
         )}
 
         {!isLoading && !error && filteredArticles.length === 0 && (
           <div className="rounded-xl border border-dashed border-white/10 p-10 text-center">
-            <p className="text-sm font-semibold text-slate-300">Tidak ada berita yang cocok.</p>
-            <p className="mt-1 text-xs text-slate-500">Coba kata kunci lain atau pilih kategori "Semua".</p>
+            <p className="text-sm font-semibold text-slate-300">{t('news.emptyTitle')}</p>
+            <p className="mt-1 text-xs text-slate-500">{t('news.emptyHint')}</p>
           </div>
         )}
 
@@ -190,7 +196,7 @@ export function NewsPage() {
               currentPage={safePage}
               totalPages={totalPages}
               onPageChange={handlePageChange}
-              label="Halaman"
+              label={t('pagination.page')}
             />
           </div>
         )}
