@@ -36,6 +36,10 @@ Artikel memiliki URL permanen `/news/{slug}`, metadata SEO dari field `seo_title
 
 Halaman publik `/`, `/news`, `/about`, `/contact`, `/privacy`, dan `/pedoman-media-siber` di-render di server agar HTML, canonical, dan tautan artikel dapat dibaca crawler tanpa JavaScript. Feed tambahan tersedia di `/news-sitemap.xml` (Google News, 48 jam terakhir) dan `/rss.xml`. Nama penanggung jawab serta struktur redaksi dapat diubah di [`shared/site.ts`](./shared/site.ts).
 
+### Bahasa ID / EN
+
+Pengunjung dapat mengganti bahasa tampilan melalui tombol `ID | EN` di header. Default tetap Indonesia. Pilihan disimpan di `localStorage` dan dapat dipaksa lewat `?lang=en` atau `?lang=id`. Terjemahan artikel memakai proxy `/api/translate` tanpa API key berbayar; jika layanan terjemahan gagal, teks Indonesia asli tetap ditampilkan. Metadata SEO, sitemap, RSS, dan JSON-LD tetap berbahasa Indonesia.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

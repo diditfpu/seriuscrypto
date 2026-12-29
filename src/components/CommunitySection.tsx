@@ -1,13 +1,15 @@
 import { ArrowUpRight, CheckCircle2, Users, Zap } from 'lucide-react';
+import { useLanguage } from '../i18n/useLanguage';
+import type { MessageKey } from '../i18n/messages';
 
 const CHANNELS = [
   {
     id: 'instagram',
     name: 'Instagram',
     handle: '@seriuscryptoid',
-    format: 'Infografik Harian',
+    formatKey: 'community.igFormat' as MessageKey,
+    descriptionKey: 'community.igDesc' as MessageKey,
     url: 'https://www.instagram.com/seriuscryptoid/',
-    description: 'Visual breakdown makro ekonomi & geopolitik cepat dipahami.',
     iconBg: 'bg-pink-500/15 border-pink-400/35 text-pink-400',
     tagClass: 'bg-pink-500/10 text-pink-300 border-pink-400/20',
     glowColor: 'rgba(236, 72, 153, 0.14)',
@@ -21,9 +23,9 @@ const CHANNELS = [
     id: 'tiktok',
     name: 'TikTok',
     handle: '@seriuscryptoid',
-    format: 'Video Ringkas',
+    formatKey: 'community.ttFormat' as MessageKey,
+    descriptionKey: 'community.ttDesc' as MessageKey,
     url: 'https://www.tiktok.com/@seriuscryptoid',
-    description: 'Rekap narasi crypto, edukasi cepat & isu global terkini.',
     iconBg: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-300',
     tagClass: 'bg-cyan-500/10 text-cyan-300 border-cyan-400/20',
     glowColor: 'rgba(34, 211, 238, 0.14)',
@@ -37,9 +39,9 @@ const CHANNELS = [
     id: 'threads',
     name: 'Threads',
     handle: '@seriuscryptoid',
-    format: 'Thread Riset',
+    formatKey: 'community.thFormat' as MessageKey,
+    descriptionKey: 'community.thDesc' as MessageKey,
     url: 'https://www.threads.com/@seriuscryptoid',
-    description: 'Opini tajam, analisis mendalam & diskusi pasar real-time.',
     iconBg: 'bg-white/10 border-white/25 text-white',
     tagClass: 'bg-white/[0.08] text-slate-200 border-white/15',
     glowColor: 'rgba(255, 255, 255, 0.08)',
@@ -53,9 +55,9 @@ const CHANNELS = [
     id: 'facebook',
     name: 'Facebook',
     handle: 'seriuscryptoid',
-    format: 'Komunitas & Artikel',
+    formatKey: 'community.fbFormat' as MessageKey,
+    descriptionKey: 'community.fbDesc' as MessageKey,
     url: 'https://www.facebook.com/seriuscryptoid/',
-    description: 'Rilis artikel panjang, agenda makro & forum diskusi pembaca.',
     iconBg: 'bg-blue-500/15 border-blue-400/35 text-blue-400',
     tagClass: 'bg-blue-500/10 text-blue-300 border-blue-400/20',
     glowColor: 'rgba(59, 130, 246, 0.14)',
@@ -68,15 +70,16 @@ const CHANNELS = [
 ] as const;
 
 export function CommunitySection() {
+  const { t } = useLanguage();
   return (
     <section id="socials" className="scroll-mt-20 space-y-6">
       <div className="border-b border-white/[0.07] pb-3.5">
         <p className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-widest text-amber-400">
           <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-          Ekosistem &amp; Komunitas
+          {t('community.kicker')}
         </p>
         <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-white">
-          Terhubung dengan{' '}
+          {t('community.title')}{' '}
           <span className="bg-gradient-to-r from-amber-300 to-yellow-500 bg-clip-text text-transparent">
             @seriuscryptoid
           </span>
@@ -98,29 +101,29 @@ export function CommunitySection() {
           <div className="relative">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[11px] font-mono font-bold text-emerald-300">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              KOMUNITAS AKTIF
+              {t('community.active')}
             </span>
 
             <h3 className="mt-4 text-2xl font-extrabold leading-snug tracking-tight text-white">
-              Diskusi Pasar &amp; Geopolitik Tanpa Noise
+              {t('community.heading')}
             </h3>
 
             <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-              Bergabung dengan ribuan pembaca untuk bertukar sudut pandang seputar likuiditas makro, pergerakan Bitcoin, dan berita global harian.
+              {t('community.lead')}
             </p>
 
             <ul className="mt-5 space-y-2 text-xs text-slate-300">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-400" />
-                <span>Update ringkasan berita &amp; agenda makro harian</span>
+                <span>{t('community.point1')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-400" />
-                <span>10JT+ total engagement lintas kanal media</span>
+                <span>{t('community.point2')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-400" />
-                <span>100% independen, edukatif &amp; gratis bergabung</span>
+                <span>{t('community.point3')}</span>
               </li>
             </ul>
           </div>
@@ -133,12 +136,12 @@ export function CommunitySection() {
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_8px_24px_-6px_rgba(245,158,11,0.55)] transition-transform hover:scale-[1.01] active:scale-[0.99]"
             >
               <Zap className="h-4 w-4" />
-              <span>Gabung Grup WhatsApp</span>
+              <span>{t('community.join')}</span>
               <ArrowUpRight className="h-4 w-4" />
             </a>
             <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
               <Users className="h-3.5 w-3.5 text-amber-400/80" />
-              <span>Terbuka untuk pemula hingga pengamat pasar</span>
+              <span>{t('community.open')}</span>
             </p>
           </div>
         </div>
@@ -171,19 +174,19 @@ export function CommunitySection() {
                   <span
                     className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${channel.tagClass}`}
                   >
-                    {channel.format}
+                    {t(channel.formatKey)}
                   </span>
                 </div>
 
                 <h3 className="mt-4 text-base font-extrabold text-white">{channel.name}</h3>
                 <p className="mt-0.5 font-mono text-xs text-amber-300">{channel.handle}</p>
                 <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                  {channel.description}
+                  {t(channel.descriptionKey)}
                 </p>
               </div>
 
               <div className="relative mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs font-semibold text-slate-300 group-hover:text-amber-300">
-                <span>Ikuti kanal</span>
+                <span>{t('community.follow')}</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
             </a>

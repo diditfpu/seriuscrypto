@@ -1,5 +1,6 @@
 import type { CryptoPriceData } from '../services/coingecko';
 import { formatUSD } from '../services/coingecko';
+import { useLanguage } from '../i18n/useLanguage';
 
 interface MarketTickerProps {
   btcData?: CryptoPriceData;
@@ -20,6 +21,7 @@ const TICKER_IDS = [
 ] as const;
 
 export function MarketTicker({ btcData, prices, isLive }: MarketTickerProps) {
+  const { t } = useLanguage();
   const tickerCoins = TICKER_IDS.map((id) => prices[id]).filter(
     (coin): coin is CryptoPriceData => Boolean(coin),
   );
@@ -41,14 +43,14 @@ export function MarketTicker({ btcData, prices, isLive }: MarketTickerProps) {
       <div className="border-b border-white/[0.06] bg-[#0a0c10] py-1.5 px-4 text-[11px] font-mono text-slate-500">
         <div className="mx-auto flex max-w-6xl items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-          <span>Memuat data pasar realtime...</span>
+          <span>{t('loading.market')}</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="market-ticker border-b border-white/[0.06] bg-[#0a0c10]" aria-label="Ticker harga crypto">
+    <div className="market-ticker border-b border-white/[0.06] bg-[#0a0c10]" aria-label={t('market.tickerAria')}>
       <div className="flex items-center">
         <div className="hidden sm:flex shrink-0 items-center gap-1.5 border-r border-white/[0.08] bg-[#0a0c10] px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 z-10">
           <span className={`h-1.5 w-1.5 rounded-full ${isLive ? 'bg-emerald-400' : 'bg-amber-400'}`} />

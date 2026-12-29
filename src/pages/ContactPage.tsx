@@ -3,21 +3,24 @@ import { ArrowUpRight, Check, Clock, Copy, Mail, Send, Zap } from 'lucide-react'
 import { EditorialLayout } from '../layouts/EditorialLayout';
 import { useMarketData } from '../hooks/useMarketData';
 import { resetSEO, setSEO } from '../lib/seo';
+import { useLanguage } from '../i18n/useLanguage';
+import type { MessageKey } from '../i18n/messages';
 
 const SITE_URL = 'https://seriuscrypto.id';
 const EMAIL_ADDRESS = 'hi@seriuscrypto.id';
 
-const TOPICS = [
-  'Kolaborasi & Partnership',
-  'Press Release / Media Inquiry',
-  'Masukan & Koreksi Redaksi',
-  'Pertanyaan Umum',
-] as const;
+const TOPICS: Array<{ id: string; labelKey: MessageKey }> = [
+  { id: 'collab', labelKey: 'contact.topic1' },
+  { id: 'press', labelKey: 'contact.topic2' },
+  { id: 'feedback', labelKey: 'contact.topic3' },
+  { id: 'general', labelKey: 'contact.topic4' },
+];
 
 export function ContactPage() {
   const { prices, btcData, isLive } = useMarketData();
+  const { t } = useLanguage();
   const [name, setName] = useState('');
-  const [topic, setTopic] = useState<string>(TOPICS[0]);
+  const [topic, setTopic] = useState<string>(TOPICS[0].id);
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -58,15 +61,16 @@ export function ContactPage() {
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    const finalSubject = `[${topic}] ${subject.trim() || 'Pesan dari seriuscrypto.id'}`;
+    const topicLabel = t(TOPICS.find((item) => item.id === topic)?.labelKey || 'contact.topic1');
+    const finalSubject = `[${topicLabel}] ${subject.trim() || t('contact.mailFallbackSubject')}`;
     const bodyLines = [
-      `Halo Tim SeriusCryptoID,`,
+      t('contact.mailHello'),
       '',
       message.trim(),
       '',
       `---`,
-      `Nama: ${name.trim()}`,
-      `Topik: ${topic}`,
+      `${t('contact.mailName')}: ${name.trim()}`,
+      `${t('contact.mailTopic')}: ${topicLabel}`,
     ];
     const mailtoUrl = `mailto:${EMAIL_ADDRESS}?subject=${encodeURIComponent(
       finalSubject,
@@ -81,23 +85,22 @@ export function ContactPage() {
         <section className="border-b border-white/[0.08] pb-6">
           <p className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-amber-400">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-            Hubungi Kami
+            {t('contact.kicker')}
           </p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Kontak Redaksi &amp; Kolaborasi
+            {t('contact.title')}
           </h1>
           <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-            Punya press release, peluang partnership, atau masukan untuk tim editorial{' '}
-            <strong className="text-amber-300">SeriusCryptoID</strong>? Kirimkan pesan langsung melalui email resmi kami.
+            {t('contact.lead')}
           </p>
         </section>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Email Form */}
           <section className="editorial-card rounded-2xl p-5 sm:p-7 lg:col-span-7">
-            <h2 className="text-lg font-bold text-white">Kirim Pesan via Email</h2>
+            <h2 className="text-lg font-bold text-white">{t('contact.formTitle')}</h2>
             <p className="mt-1 text-xs text-slate-400">
-              Isi formulir di bawah untuk menyiapkan draf email otomatis ke{' '}
+              {t('contact.formLead')}{' '}
               <span className="font-mono text-amber-300">{EMAIL_ADDRESS}</span>.
             </p>
 
@@ -105,28 +108,28 @@ export function ContactPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="mb-1.5 block text-xs font-semibold text-slate-300">
-                    Nama / Organisasi
+                    {t('contact.name')}
                   </span>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Nama Anda"
+                    placeholder={t('contact.namePlaceholder')}
                     className="admin-control"
                     required
                   />
                 </label>
 
                 <label className="block">
-                  <span className="mb-1.5 block text-xs font-semibold text-slate-300">Topik</span>
+                  <span className="mb-1.5 block text-xs font-semibold text-slate-300">{t('contact.topic')}</span>
                   <select
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
                     className="admin-control"
                   >
                     {TOPICS.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
+                      <option key={item.id} value={item.id}>
+                        {t(item.labelKey)}
                       </option>
                     ))}
                   </select>
@@ -134,24 +137,24 @@ export function ContactPage() {
               </div>
 
               <label className="block">
-                <span className="mb-1.5 block text-xs font-semibold text-slate-300">Subjek</span>
+                <span className="mb-1.5 block text-xs font-semibold text-slate-300">{t('contact.subject')}</span>
                 <input
                   type="text"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Ringkasan singkat tujuan Anda"
+                  placeholder={t('contact.subjectPlaceholder')}
                   className="admin-control"
                   required
                 />
               </label>
 
               <label className="block">
-                <span className="mb-1.5 block text-xs font-semibold text-slate-300">Pesan</span>
+                <span className="mb-1.5 block text-xs font-semibold text-slate-300">{t('contact.message')}</span>
                 <textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   rows={5}
-                  placeholder="Tulis detail pesan, press release, atau ide kolaborasi Anda..."
+                  placeholder={t('contact.messagePlaceholder')}
                   className="admin-control"
                   required
                 />
@@ -162,7 +165,7 @@ export function ContactPage() {
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_8px_20px_-6px_rgba(245,158,11,0.5)] transition-transform hover:scale-[1.01] active:scale-[0.99] sm:w-auto"
               >
                 <Send className="h-4 w-4" />
-                <span>Buka &amp; Kirim Email</span>
+                <span>{t('contact.send')}</span>
               </button>
             </form>
           </section>
@@ -176,7 +179,7 @@ export function ContactPage() {
                 </div>
                 <div>
                   <p className="text-[11px] font-mono uppercase tracking-wider text-amber-300">
-                    Email Resmi
+                    {t('contact.official')}
                   </p>
                   <p className="font-mono text-base font-bold text-white select-all">
                     {EMAIL_ADDRESS}
@@ -193,12 +196,12 @@ export function ContactPage() {
                   {copiedEmail ? (
                     <>
                       <Check className="h-3.5 w-3.5 text-emerald-400" />
-                      <span>Disalin!</span>
+                      <span>{t('contact.copied')}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5" />
-                      <span>Salin Email</span>
+                      <span>{t('contact.copy')}</span>
                     </>
                   )}
                 </button>
@@ -206,21 +209,21 @@ export function ContactPage() {
                   href={`mailto:${EMAIL_ADDRESS}?subject=Inquiry%20from%20seriuscrypto.id`}
                   className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-300"
                 >
-                  <span>Email Langsung</span>
+                  <span>{t('contact.direct')}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               </div>
 
               <div className="mt-4 flex items-center gap-2 border-t border-white/[0.08] pt-3.5 text-xs text-slate-400">
                 <Clock className="h-3.5 w-3.5 text-amber-400" />
-                <span>Estimasi respons tim redaksi: 1×24 jam kerja.</span>
+                <span>{t('contact.response')}</span>
               </div>
             </div>
 
             <div className="editorial-card rounded-2xl p-5 sm:p-6">
-              <h2 className="text-sm font-bold text-white">Komunitas &amp; Kanal Resmi</h2>
+              <h2 className="text-sm font-bold text-white">{t('contact.channels')}</h2>
               <p className="mt-1 text-xs text-slate-400">
-                Ingin berdiskusi langsung bersama pembaca lain? Bergabung di grup komunitas kami.
+                {t('contact.channelsLead')}
               </p>
               <a
                 href="https://chat.whatsapp.com/Fp0mzzLWbY33ktQcqKmiRh"
@@ -229,7 +232,7 @@ export function ContactPage() {
                 className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-2.5 text-xs font-bold text-amber-300 transition-colors hover:bg-amber-400 hover:text-slate-950"
               >
                 <Zap className="h-4 w-4" />
-                <span>Gabung Grup WhatsApp</span>
+                <span>{t('community.join')}</span>
               </a>
 
               <div className="mt-4 grid grid-cols-2 gap-2 text-xs font-semibold">

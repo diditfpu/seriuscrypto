@@ -24,8 +24,38 @@ import {
 import { getActivePopup, type PopupSettings } from '../services/popup';
 import { isSafeHttpUrl, sanitizeRichText } from '../lib/richText';
 import { resetSEO, setSEO } from '../lib/seo';
-import { clampModifiedDate, formatIndonesianDateTime, toIsoDate } from '../../shared/dates';
+import { clampModifiedDate, formatDateTime, toIsoDate } from '../../shared/dates';
 import { DEFAULT_AUTHOR, SITE_URL, SOCIAL_PROFILES } from '../../shared/site';
+import { useLanguage } from '../i18n/useLanguage';
+import { localeFor } from '../i18n/language';
+import { translateCategory } from '../i18n/messages';
+import { useTranslatedHtml, useTranslatedText } from '../hooks/useTranslatedContent';
+
+function RelatedArticleLink({ related }: { related: ArticleSummary }) {
+  const title = useTranslatedText(related.title);
+  return (
+    <a
+      href={`/news/${encodeURIComponent(related.slug)}`}
+      className="group flex gap-3"
+    >
+      <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-white/[0.04]">
+        {related.cover_image_url && (
+          <ArticleImage
+            url={related.cover_image_url}
+            alt={title.text}
+            width={160}
+            height={96}
+            quality={65}
+            className="h-full w-full object-cover"
+          />
+        )}
+      </div>
+      <span className="text-xs font-semibold leading-snug text-slate-300 group-hover:text-amber-300">
+        {title.text}
+      </span>
+    </a>
+  );
+}
 
 function applyArticleSEO(article: Article) {
   const title = article.seo_title || `${article.title} — SeriusCryptoID`;
@@ -113,11 +143,21 @@ export function ArticlePage({
   isShortLink?: boolean;
 }) {
   const { prices, btcData, isLive } = useMarketData();
+  const { language, t } = useLanguage();
   const [article, setArticle] = useState<Article | null>(null);
   const [relatedArticles, setRelatedArticles] = useState<ArticleSummary[]>([]);
   const [activePopup, setActivePopup] = useState<PopupSettings | null>(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const sanitizedContent = article ? sanitizeRichText(article.content) : '';
+  const translatedTitle = useTranslatedText(article?.title || '');
+  const translatedExcerpt = useTranslatedText(article?.excerpt || '');
+  const translatedBody = useTranslatedHtml(sanitizedContent);
+  const translatedPopup = useTranslatedText(activePopup?.headline || '');
+  const isTranslatingArticle =
+    language === 'en' &&
+    Boolean(article) &&
+    (translatedTitle.isTranslating || translatedExcerpt.isTranslating || translatedBody.isTranslating);
 
   useEffect(() => {
     let isMounted = true;
@@ -125,7 +165,7 @@ export function ArticlePage({
       .then((result) => {
         if (!isMounted) return;
         if (!result) {
-          setError('Artikel tidak ditemukan.');
+          setError('not-found');
           return;
         }
         setArticle(result);
@@ -153,7 +193,7 @@ export function ArticlePage({
       })
       .catch((loadError: unknown) => {
         if (isMounted) {
-          setError(loadError instanceof Error ? loadError.message : 'Gagal memuat artikel.');
+          setError(loadError instanceof Error ? loadError.message : 'load');
         }
       });
 
@@ -170,11 +210,11 @@ export function ArticlePage({
   }, []);
 
   const publishedAt = article?.published_at || article?.created_at || null;
-  const publishedStamp = formatIndonesianDateTime(publishedAt);
+  const publishedStamp = formatDateTime(publishedAt, language);
   const modifiedIso = article
     ? clampModifiedDate(article.published_at, article.updated_at)
     : null;
-  const modifiedStamp = formatIndonesianDateTime(modifiedIso);
+  const modifiedStamp = formatDateTime(modifiedIso, language);
   const showUpdated = Boolean(publishedStamp && modifiedStamp && modifiedStamp !== publishedStamp);
 
   const shareArticle = async () => {
@@ -192,25 +232,27 @@ export function ArticlePage({
     <EditorialLayout prices={prices} btcData={btcData} isLive={isLive}>
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
-        <a href="/" className="hover:text-amber-300">Beranda</a>
+        <a href="/" className="hover:text-amber-300">{t('article.home')}</a>
         <ChevronRight className="h-3.5 w-3.5 text-slate-600" />
-        <a href="/news" className="hover:text-amber-300">Berita</a>
+        <a href="/news" className="hover:text-amber-300">{t('article.news')}</a>
         {article && (
           <>
             <ChevronRight className="h-3.5 w-3.5 text-slate-600" />
-            <span className="truncate max-w-[220px] sm:max-w-md text-slate-300">{article.title}</span>
+            <span className="truncate max-w-[220px] sm:max-w-md text-slate-300">{translatedTitle.text}</span>
           </>
         )}
       </nav>
 
       {error && (
         <div className="rounded-2xl border border-rose-400/20 bg-rose-500/10 p-8 text-center">
-          <p className="text-base font-bold text-rose-200">{error}</p>
+          <p className="text-base font-bold text-rose-200">
+            {error === 'not-found' ? t('article.notFound') : error === 'load' ? t('article.loadError') : error}
+          </p>
           <a
             href="/news"
             className="mt-4 inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950"
           >
-            <ArrowLeft className="h-4 w-4" /> Kembali ke Berita
+            <ArrowLeft className="h-4 w-4" /> {t('article.back')}
           </a>
         </div>
       )}
@@ -229,14 +271,23 @@ export function ArticlePage({
           <div className="lg:col-span-8">
             <header className="border-b border-white/[0.08] pb-6">
               <span className="inline-block rounded-md bg-amber-400/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                {article.category}
+                {translateCategory(language, article.category)}
               </span>
+              {isTranslatingArticle && (
+                <p className="mt-3 inline-flex items-center gap-2 text-[11px] font-mono text-amber-300/90">
+                  <span className="h-3 w-3 rounded-full border border-amber-400/30 border-t-amber-300 animate-spin" />
+                  {t('article.translating')}
+                </p>
+              )}
+              {language === 'en' && !isTranslatingArticle && (
+                <p className="mt-3 text-[11px] font-mono text-slate-500">{t('article.translatedNote')}</p>
+              )}
               <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-                {article.title}
+                {translatedTitle.text}
               </h1>
               {article.excerpt && (
                 <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-                  {article.excerpt}
+                  {translatedExcerpt.text}
                 </p>
               )}
 
@@ -252,7 +303,7 @@ export function ArticlePage({
                 </span>
                 {showUpdated && (
                   <span className="inline-flex items-center gap-1.5">
-                    Diperbarui
+                    {t('article.updated')}
                     <time dateTime={modifiedIso || undefined}>
                       {modifiedStamp}
                     </time>
@@ -260,11 +311,11 @@ export function ArticlePage({
                 )}
                 <span className="inline-flex items-center gap-1.5">
                   <Clock3 className="h-3.5 w-3.5 text-amber-400" />
-                  {estimateReadingMinutes(article.content)} menit baca
+                  {estimateReadingMinutes(article.content)} {t('article.minRead')}
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-mono">
                   <Eye className="h-3.5 w-3.5 text-amber-400" />
-                  {article.views_count.toLocaleString('id-ID')}
+                  {article.views_count.toLocaleString(localeFor(language))}
                 </span>
               </div>
             </header>
@@ -273,7 +324,7 @@ export function ArticlePage({
               <figure className="my-6 overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.03]">
                 <ArticleImage
                   url={article.cover_image_url}
-                  alt={article.title}
+                  alt={translatedTitle.text}
                   width={1200}
                   height={675}
                   loading="eager"
@@ -285,8 +336,8 @@ export function ArticlePage({
             )}
 
             <div
-              className="rich-article-content text-base leading-8 text-slate-200"
-              dangerouslySetInnerHTML={{ __html: sanitizeRichText(article.content) }}
+              className={`rich-article-content text-base leading-8 text-slate-200 ${translatedBody.isTranslating ? 'opacity-80' : ''}`}
+              dangerouslySetInnerHTML={{ __html: translatedBody.html }}
             />
 
             {/* Tags & Share Footer */}
@@ -312,7 +363,7 @@ export function ArticlePage({
                 className="inline-flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-xs font-bold text-amber-300 transition-colors hover:bg-amber-400 hover:text-slate-950"
               >
                 <Copy className="h-3.5 w-3.5" />
-                <span>{copied ? 'Link disalin!' : 'Bagikan artikel'}</span>
+                <span>{copied ? t('article.copied') : t('article.copy')}</span>
               </button>
             </div>
           </div>
@@ -324,7 +375,7 @@ export function ArticlePage({
                 {activePopup.image_url && (
                   <ArticleImage
                     url={activePopup.image_url}
-                    alt={activePopup.headline}
+                    alt={translatedPopup.text}
                     width={640}
                     height={360}
                     className="aspect-video w-full object-cover"
@@ -332,9 +383,9 @@ export function ArticlePage({
                 )}
                 <div className="p-5">
                   <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400">
-                    Info SeriusCryptoID
+                    {t('article.info')}
                   </p>
-                  <p className="mt-2 text-base font-bold text-white">{activePopup.headline}</p>
+                  <p className="mt-2 text-base font-bold text-white">{translatedPopup.text}</p>
                   {isSafeHttpUrl(activePopup.target_url) && (
                     <a
                       href={activePopup.target_url}
@@ -342,7 +393,7 @@ export function ArticlePage({
                       rel="noopener noreferrer"
                       className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300"
                     >
-                      Selengkapnya <ArrowUpRight className="h-3.5 w-3.5" />
+                      {t('article.more')} <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   )}
                 </div>
@@ -352,10 +403,10 @@ export function ArticlePage({
             <div className="rounded-2xl border border-white/[0.08] bg-[#101218] p-5">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-400">
                 <Share2 className="h-3.5 w-3.5" />
-                <span>Ikuti SeriusCryptoID</span>
+                <span>{t('article.follow')}</span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                Dapatkan rangkuman harian pasar crypto dan geopolitik di kanal resmi kami.
+                {t('article.followLead')}
               </p>
               <div className="mt-4 grid grid-cols-2 gap-2 text-xs font-semibold">
                 <a href="https://www.instagram.com/seriuscryptoid/" target="_blank" rel="noopener noreferrer" className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-center text-slate-200 hover:border-amber-400/40 hover:text-amber-300">Instagram</a>
@@ -368,31 +419,11 @@ export function ArticlePage({
             {relatedArticles.length > 0 && (
               <div className="rounded-2xl border border-white/[0.08] bg-[#101218] p-5">
                 <p className="text-xs font-bold uppercase tracking-widest text-amber-400">
-                  Baca Juga
+                  {t('article.readAlso')}
                 </p>
                 <div className="mt-4 space-y-4">
                   {relatedArticles.map((related) => (
-                    <a
-                      key={related.id}
-                      href={`/news/${encodeURIComponent(related.slug)}`}
-                      className="group flex gap-3"
-                    >
-                      <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-white/[0.04]">
-                        {related.cover_image_url && (
-                          <ArticleImage
-                            url={related.cover_image_url}
-                            alt={related.title}
-                            width={160}
-                            height={96}
-                            quality={65}
-                            className="h-full w-full object-cover"
-                          />
-                        )}
-                      </div>
-                      <span className="text-xs font-semibold leading-snug text-slate-300 group-hover:text-amber-300">
-                        {related.title}
-                      </span>
-                    </a>
+                    <RelatedArticleLink key={related.id} related={related} />
                   ))}
                 </div>
               </div>

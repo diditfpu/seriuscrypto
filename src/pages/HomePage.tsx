@@ -7,6 +7,7 @@ import { useMarketData } from '../hooks/useMarketData';
 import { getPublishedArticles, type ArticleSummary } from '../services/articles';
 import { formatUSD } from '../services/coingecko';
 import { resetSEO } from '../lib/seo';
+import { useLanguage } from '../i18n/useLanguage';
 
 const MarketWidget = lazy(() =>
   import('../components/MarketWidget').then((m) => ({ default: m.MarketWidget })),
@@ -58,6 +59,7 @@ const QUICK_COINS = [
 ] as const;
 
 export function HomePage() {
+  const { language, t } = useLanguage();
   const { prices, btcData, chartPoints, isLoading: isMarketLoading, isLive, lastUpdated, refresh } =
     useMarketData({ includeChart: true });
   const [articles, setArticles] = useState<ArticleSummary[]>([]);
@@ -73,7 +75,7 @@ export function HomePage() {
         if (active) setArticles(list.slice(0, 10));
       })
       .catch((err: unknown) => {
-        if (active) setNewsError(err instanceof Error ? err.message : 'Berita gagal dimuat.');
+        if (active) setNewsError(err instanceof Error ? err.message : 'load');
       })
       .finally(() => {
         if (active) setIsNewsLoading(false);
@@ -113,19 +115,19 @@ export function HomePage() {
             <div className="lg:col-span-8">
               <div className="cine-rise inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1 text-[11px] font-semibold text-amber-300">
                 <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                <span>Media Insight Crypto &amp; Geopolitik Indonesia</span>
+                <span>{t('home.badge')}</span>
               </div>
 
               <h1 className="cine-rise cine-delay-1 mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[2.85rem] leading-[1.12]">
-                Berita Crypto, Analisis{' '}
+                {t('home.titleBefore')}{' '}
                 <span className="bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
-                  Market &amp; Geopolitik
+                  {t('home.titleAccent')}
                 </span>{' '}
-                Global
+                {t('home.titleAfter')}
               </h1>
 
               <p className="cine-rise cine-delay-2 mt-3.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                Kami menyaring kebisingan pasar untuk menyajikan berita aset digital, likuiditas makro ekonomi, dan dinamika geopolitik yang berdampak pada portofolio Anda.
+                {t('home.lead')}
               </p>
 
               <div className="cine-rise cine-delay-3 mt-6 flex flex-wrap items-center gap-3">
@@ -134,14 +136,14 @@ export function HomePage() {
                   className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-[0_8px_24px_-6px_rgba(245,158,11,0.5)] transition-transform hover:scale-[1.02] active:scale-[0.98] sm:text-sm"
                 >
                   <Newspaper className="h-4 w-4" />
-                  <span>Jelajahi Berita</span>
+                  <span>{t('home.explore')}</span>
                 </a>
                 <a
                   href="#market"
                   className="inline-flex items-center gap-2 rounded-xl border border-amber-400/25 bg-white/[0.04] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:border-amber-400/50 hover:bg-amber-400/10 sm:text-sm"
                 >
                   <TrendingUp className="h-4 w-4 text-amber-400" />
-                  <span>Live Market</span>
+                  <span>{t('home.liveMarket')}</span>
                 </a>
               </div>
             </div>
@@ -219,17 +221,20 @@ export function HomePage() {
             <div>
               <p className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-widest text-amber-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                Newsroom
+                {t('home.newsroom')}
               </p>
               <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-white">
-                Berita Utama &amp; Terbaru
+                {t('home.latestTitle')}
               </h2>
+              {language === 'en' && (
+                <p className="mt-1 text-[11px] font-mono text-slate-500">{t('news.translating')}</p>
+              )}
             </div>
             <a
               href="/news"
               className="inline-flex items-center gap-1 rounded-lg border border-amber-400/25 bg-amber-400/10 px-3 py-1.5 text-xs font-bold text-amber-300 transition-colors hover:bg-amber-400 hover:text-slate-950"
             >
-              <span>Semua berita</span>
+              <span>{t('home.allNews')}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -247,13 +252,13 @@ export function HomePage() {
 
           {!isNewsLoading && newsError && (
             <div className="rounded-xl border border-rose-400/20 bg-rose-500/10 p-6 text-center text-sm text-rose-300">
-              {newsError}
+              {newsError === 'load' ? t('home.newsError') : newsError}
             </div>
           )}
 
           {!isNewsLoading && !newsError && articles.length === 0 && (
             <div className="rounded-xl border border-dashed border-white/10 p-8 text-center text-sm text-slate-500">
-              Belum ada berita yang dipublikasikan.
+              {t('home.empty')}
             </div>
           )}
 
@@ -271,7 +276,7 @@ export function HomePage() {
                     currentPage={safeSlide}
                     totalPages={totalSlides}
                     onPageChange={setNewsSlide}
-                    label="Slide"
+                    label={t('pagination.slide')}
                   />
                 </div>
               )}
@@ -284,10 +289,10 @@ export function HomePage() {
           <div className="border-b border-white/[0.07] pb-3.5">
             <p className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-widest text-amber-400">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-              Live Market Intelligence
+              {t('home.marketKicker')}
             </p>
             <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-white">
-              Data Pasar Bitcoin &amp; Aset Utama
+              {t('home.marketTitle')}
             </h2>
           </div>
           <Suspense fallback={<div className="h-72 rounded-2xl bg-white/[0.04] animate-pulse" />}>

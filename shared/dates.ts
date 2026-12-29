@@ -28,11 +28,12 @@ function partValue(
 function formatWibDateTime(
   value: string | null | undefined,
   month: 'long' | 'short',
+  locale: 'id-ID' | 'en-GB' = 'id-ID',
 ): string {
   const iso = toIsoDate(value);
   if (!iso) return '';
 
-  const parts = new Intl.DateTimeFormat('id-ID', {
+  const parts = new Intl.DateTimeFormat(locale, {
     timeZone: WIB_TIME_ZONE,
     day: 'numeric',
     month,
@@ -60,6 +61,21 @@ export function formatIndonesianDateTime(value: string | null | undefined): stri
 /** Compact card stamp, e.g. `28 Des 2026, 17.19 WIB`. */
 export function formatIndonesianDateTimeCompact(value: string | null | undefined): string {
   return formatWibDateTime(value, 'short');
+}
+
+/** Locale-aware WIB stamp for the public UI. SSR/SEO keep the Indonesian helpers. */
+export function formatDateTime(
+  value: string | null | undefined,
+  language: 'id' | 'en' = 'id',
+): string {
+  return formatWibDateTime(value, 'long', language === 'en' ? 'en-GB' : 'id-ID');
+}
+
+export function formatDateTimeCompact(
+  value: string | null | undefined,
+  language: 'id' | 'en' = 'id',
+): string {
+  return formatWibDateTime(value, 'short', language === 'en' ? 'en-GB' : 'id-ID');
 }
 
 export function isWithinLastHours(value: string | null | undefined, hours: number, now = Date.now()): boolean {

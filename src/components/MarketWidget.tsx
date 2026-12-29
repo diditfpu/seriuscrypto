@@ -6,6 +6,8 @@ import {
   type CryptoPriceData,
   type MarketChartPoint,
 } from '../services/coingecko';
+import { useLanguage } from '../i18n/useLanguage';
+import { localeFor } from '../i18n/language';
 
 interface MarketWidgetProps {
   prices: Record<string, CryptoPriceData>;
@@ -46,6 +48,7 @@ export function MarketWidget({
   onRefresh,
   lastUpdated,
 }: MarketWidgetProps) {
+  const { language, t } = useLanguage();
   const [selectedCoin, setSelectedCoin] = useState<'bitcoin' | 'ethereum' | 'solana'>('bitcoin');
   const [currency, setCurrency] = useState<'USD' | 'IDR'>('USD');
   const [activePoint, setActivePoint] = useState<MarketChartPoint | null>(null);
@@ -90,7 +93,7 @@ export function MarketWidget({
 
       {!isLoading && prices.bitcoin && prices.bitcoin.source === 'fallback' && (
         <div className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-3 py-2 text-xs text-amber-200">
-          Data market sementara — koneksi ke sumber harga live sedang tidak tersedia.
+          {t('market.fallback')}
         </div>
       )}
 
@@ -140,8 +143,8 @@ export function MarketWidget({
             type="button"
             onClick={onRefresh}
             disabled={isLoading}
-            aria-label="Perbarui data pasar"
-            title="Perbarui Data Pasar"
+            aria-label={t('market.refresh')}
+            title={t('market.refreshTitle')}
             className="rounded-xl border border-amber-400/20 bg-white/[0.04] p-2 text-slate-300 transition-colors hover:border-amber-400/50 hover:text-amber-300 disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin text-amber-400' : ''}`} />
@@ -163,7 +166,7 @@ export function MarketWidget({
                 ? currency === 'USD'
                   ? formatUSD(currentCoin.usd)
                   : formatIDR(currentCoin.idr)
-                : 'Memuat...'}
+                : t('market.loadingPrice')}
             </span>
 
             {currentCoin && (
@@ -180,7 +183,7 @@ export function MarketWidget({
                   <TrendingDown className="h-3.5 w-3.5" />
                 )}
                 {isPositive ? '+' : ''}
-                {currentCoin.usd_24h_change.toFixed(2)}% (24j)
+                {currentCoin.usd_24h_change.toFixed(2)}% ({t('market.changeWindow')})
               </span>
             )}
           </div>
@@ -194,7 +197,7 @@ export function MarketWidget({
         <div className="grid grid-cols-2 gap-4 rounded-2xl border border-white/[0.08] bg-black/40 px-4 py-3 text-xs font-mono">
           <div>
             <span className="block font-sans text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              Volume 24J
+              {t('market.volume')}
             </span>
             <span className="mt-0.5 block font-bold text-slate-100">
               {currentCoin?.usd_24h_vol ? formatUSD(currentCoin.usd_24h_vol) : '$32.4B'}
@@ -202,7 +205,7 @@ export function MarketWidget({
           </div>
           <div>
             <span className="block font-sans text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              Status Feed
+              {t('market.feed')}
             </span>
             <span className="mt-0.5 inline-flex items-center gap-1.5 font-bold text-emerald-400">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -217,18 +220,18 @@ export function MarketWidget({
         <div className="mb-2.5 flex items-center justify-between text-xs text-slate-400">
           <span className="inline-flex items-center gap-1.5 font-semibold text-slate-200">
             <BarChart3 className="h-3.5 w-3.5 text-amber-400" />
-            Tren 7 Hari Bitcoin (USD)
+            {t('market.trend')}
           </span>
           {activePoint ? (
             <span className="rounded-lg border border-amber-400/35 bg-amber-400/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-300">
-              {new Date(activePoint.timestamp).toLocaleDateString('id-ID', {
+              {new Date(activePoint.timestamp).toLocaleDateString(localeFor(language), {
                 day: 'numeric',
                 month: 'short',
               })}{' '}
               — {formatUSD(activePoint.price)}
             </span>
           ) : (
-            <span className="font-mono text-[11px] text-slate-500">Arahkan / ketuk grafik</span>
+            <span className="font-mono text-[11px] text-slate-500">{t('market.chartHint')}</span>
           )}
         </div>
 
@@ -238,7 +241,7 @@ export function MarketWidget({
             className="h-full w-full overflow-visible"
             preserveAspectRatio="none"
             role="img"
-            aria-label="Grafik harga Bitcoin 7 hari terakhir"
+            aria-label={t('market.chartAria')}
           >
             <defs>
               <linearGradient id="btcSparkGradient" x1="0" y1="0" x2="0" y2="1">
@@ -295,7 +298,7 @@ export function MarketWidget({
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
         <span className="inline-flex items-center gap-1.5">
           <Clock className="h-3.5 w-3.5 text-amber-400/70" />
-          Sinkronisasi: {lastUpdated ? lastUpdated.toLocaleTimeString('id-ID') : 'Realtime'}
+          {t('market.sync')} {lastUpdated ? lastUpdated.toLocaleTimeString(localeFor(language)) : t('market.realtime')}
         </span>
         <span className="inline-flex items-center gap-1.5 text-slate-300 font-medium">
           <Activity className="h-3.5 w-3.5 text-emerald-400" />
