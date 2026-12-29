@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { renderArticleBodyHtml, stripHtml } from '../shared/articleHtml.js';
-import { clampModifiedDate, formatIndonesianDate, toIsoDate } from '../shared/dates.js';
+import { clampModifiedDate, formatIndonesianDateTime, toIsoDate } from '../shared/dates.js';
 import {
   DEFAULT_AUTHOR,
   DEFAULT_OG_IMAGE,
@@ -87,7 +87,7 @@ async function handler(request: VercelRequest, response: VercelResponse) {
       '',
       `- **Kategori:** ${stripHtml(record.category || 'News')}`,
       `- **Penulis:** ${DEFAULT_AUTHOR.name}`,
-      `- **Terbit:** ${record.published_at || 'Belum tersedia'}`,
+      `- **Terbit:** ${formatIndonesianDateTime(record.published_at) || record.published_at || 'Belum tersedia'}`,
       `- **URL:** ${url}`,
       `- **Cover:** ${image}`,
       tags.length > 0 ? `- **Tag:** ${tags.map((tag) => `\`${tag}\``).join(', ')}` : '',
@@ -187,9 +187,10 @@ async function handler(request: VercelRequest, response: VercelResponse) {
     `<meta property="og:image:alt" content="${escapeHtml(record.title)}">`,
   ].join('\n    ');
 
-  const publishedLabel = formatIndonesianDate(record.published_at);
-  const modifiedLabel = dateModified && datePublished && dateModified !== datePublished
-    ? formatIndonesianDate(dateModified)
+  const publishedLabel = formatIndonesianDateTime(record.published_at);
+  const modifiedCandidate = dateModified ? formatIndonesianDateTime(dateModified) : '';
+  const modifiedLabel = modifiedCandidate && publishedLabel && modifiedCandidate !== publishedLabel
+    ? modifiedCandidate
     : '';
 
   setHtmlHeaders(response);

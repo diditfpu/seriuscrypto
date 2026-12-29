@@ -24,7 +24,7 @@ import {
 import { getActivePopup, type PopupSettings } from '../services/popup';
 import { isSafeHttpUrl, sanitizeRichText } from '../lib/richText';
 import { resetSEO, setSEO } from '../lib/seo';
-import { clampModifiedDate, toIsoDate } from '../../shared/dates';
+import { clampModifiedDate, formatDateTime, toIsoDate } from '../../shared/dates';
 import { DEFAULT_AUTHOR, SITE_URL, SOCIAL_PROFILES } from '../../shared/site';
 import { useLanguage } from '../i18n/useLanguage';
 import { localeFor } from '../i18n/language';
@@ -209,6 +209,14 @@ export function ArticlePage({
       .catch(() => {});
   }, []);
 
+  const publishedAt = article?.published_at || article?.created_at || null;
+  const publishedStamp = formatDateTime(publishedAt, language);
+  const modifiedIso = article
+    ? clampModifiedDate(article.published_at, article.updated_at)
+    : null;
+  const modifiedStamp = formatDateTime(modifiedIso, language);
+  const showUpdated = Boolean(publishedStamp && modifiedStamp && modifiedStamp !== publishedStamp);
+
   const shareArticle = async () => {
     const url = window.location.href;
     if (navigator.share) {
@@ -289,28 +297,18 @@ export function ArticlePage({
                 </a>
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarDays className="h-3.5 w-3.5 text-amber-400" />
-                  <time dateTime={article.published_at || article.created_at}>
-                    {new Date(article.published_at || article.created_at).toLocaleDateString(localeFor(language), {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                    })}
+                  <time dateTime={toIsoDate(publishedAt) || undefined}>
+                    {publishedStamp}
                   </time>
                 </span>
-                {clampModifiedDate(article.published_at, article.updated_at) &&
-                  article.published_at &&
-                  clampModifiedDate(article.published_at, article.updated_at) !== toIsoDate(article.published_at) && (
-                    <span className="inline-flex items-center gap-1.5">
-                      {t('article.updated')}
-                      <time dateTime={clampModifiedDate(article.published_at, article.updated_at) || undefined}>
-                        {new Date(article.updated_at).toLocaleDateString(localeFor(language), {
-                          day: 'numeric',
-                          month: 'long',
-                          year: 'numeric',
-                        })}
-                      </time>
-                    </span>
-                  )}
+                {showUpdated && (
+                  <span className="inline-flex items-center gap-1.5">
+                    {t('article.updated')}
+                    <time dateTime={modifiedIso || undefined}>
+                      {modifiedStamp}
+                    </time>
+                  </span>
+                )}
                 <span className="inline-flex items-center gap-1.5">
                   <Clock3 className="h-3.5 w-3.5 text-amber-400" />
                   {estimateReadingMinutes(article.content)} {t('article.minRead')}
